@@ -55,9 +55,9 @@ kotlin {
 
             // Koin
             api(project.dependencies.platform(libs.koin.bom))
-            implementation(libs.koin.core)
-            implementation(libs.koin.compose)
-            implementation(libs.koin.compose.viewmodel)
+            api(libs.koin.core)
+            api(libs.koin.compose)
+            api(libs.koin.compose.viewmodel)
 
             implementation(libs.jetbrains.navigation3.ui)
 
