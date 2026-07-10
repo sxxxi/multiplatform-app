@@ -1,0 +1,9 @@
+<resources>
+    <string name="mainmenu_btn_diag_record">Failure Records</string>
+    <string name="mainmenu_btn_engine_monitor">Engine Monitor</string>
+    <string name="mainmenu_btn_tachometer">Tachometer</string>
+    <string name="mainmenu_btn_saved_files">Saved Files</string>
+    <string name="mainmenu_btn_rc_reset">R/C Reset</string>
+    <string name="mainmenu_btn_oil_change_record">Oil Change Records</string>
+    <string name="mainmenu_btn_settings">Settings</string>
+</resources>

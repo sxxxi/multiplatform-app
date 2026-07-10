@@ -1,0 +1,9 @@
+<resources>
+    <string name="mainmenu_btn_diag_record">故障履歴</string>
+    <string name="mainmenu_btn_engine_monitor">エンジンモニタ</string>
+    <string name="mainmenu_btn_tachometer">タコメーター</string>
+    <string name="mainmenu_btn_saved_files">保存ファイル</string>
+    <string name="mainmenu_btn_rc_reset">リモコンリセット</string>
+    <string name="mainmenu_btn_oil_change_record">オイル交換履歴</string>
+    <string name="mainmenu_btn_settings">初期設定</string>
+</resources>
