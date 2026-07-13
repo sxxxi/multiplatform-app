@@ -1,9 +1,8 @@
 package dev.sxxxi.multiplatform.domain.bluetooth
 
 import kotlinx.coroutines.flow.StateFlow
-import kotlin.time.Duration.Companion.seconds
 
-interface BluetoothDeviceScanService {
+interface BluetoothScanRepository {
     val scanResults: StateFlow<List<BleDevice>>
     fun scan()
     fun stopScan()

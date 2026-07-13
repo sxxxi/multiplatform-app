@@ -2,12 +2,16 @@ package dev.sxxxi.multiplatform.di
 
 import android.bluetooth.BluetoothManager
 import android.content.Context
-import dev.sxxxi.multiplatform.bluetooth.BluetoothDeviceScanServiceImpl
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothDeviceScanService
+import dev.sxxxi.multiplatform.bluetooth.AndroidBluetoothConnectionRepository
+import dev.sxxxi.multiplatform.bluetooth.BluetoothScanRepositoryImpl
+import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothConnectionRepository
+import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothScanRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 actual fun platformModule(): Module = module {
@@ -22,11 +26,12 @@ actual fun platformModule(): Module = module {
 }
 
 actual fun bluetoothModule() = module {
-    single<BluetoothDeviceScanService> {
-        BluetoothDeviceScanServiceImpl(
+    single<BluetoothScanRepository> {
+        BluetoothScanRepositoryImpl(
             bluetoothManager = get(),
             scannerScope = get(named("backgroundScope"))
         )
     }
+    singleOf(::AndroidBluetoothConnectionRepository) bind BluetoothConnectionRepository::class
 }
 

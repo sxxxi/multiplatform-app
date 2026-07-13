@@ -1,0 +1,140 @@
+package dev.sxxxi.multiplatform.bluetooth
+
+import android.Manifest
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCharacteristic
+import android.os.Build
+import android.util.Log
+import androidx.annotation.RequiresPermission
+import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothConnection
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import java.util.concurrent.TimeoutException
+import kotlin.time.Duration.Companion.milliseconds
+
+class AndroidBluetoothConnection(
+    private val gatt: BluetoothGatt,
+    private val writeCharacteristic: BluetoothGattCharacteristic,
+) : BluetoothConnection {
+
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val semaphore = Semaphore(WRITE_QUEUE_SIZE)
+    private val writeMutex = Mutex()
+    private var writeContinuation: CancellableContinuation<ByteArray>? = null
+
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    override suspend fun send(buf: ByteArray): Result<ByteArray> = withContext(ioDispatcher) {
+        if (!semaphore.tryAcquire()) {
+            return@withContext Result.failure(
+                IllegalStateException("Queue full. Try reducing the your poll rate")
+            )
+        }
+
+        try {
+            writeMutex.withLock {
+                awaitGattResponse(buf, REQUEST_TIMEOUT_MS)
+            }
+        } finally {
+            semaphore.release()
+        }
+    }
+
+    /**
+     * Suspends the coroutine until [notifyResponse] is called. Used in conjunction with
+     * [awaitGattResponse]
+     */
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    private suspend fun writeGattRequest(buf: ByteArray): ByteArray {
+        return suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation { t ->
+                onWriteCanceled(t)
+            }
+            writeContinuation = continuation
+            Log.d(TAG, "Writing to the device")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                gatt.writeCharacteristic(
+                    writeCharacteristic,
+                    buf,
+                    BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                )
+            } else {
+                @Suppress("DEPRECATION")    // Handled above
+                writeCharacteristic.value = buf
+                writeCharacteristic.writeType =
+                    BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                @Suppress("DEPRECATION")    // Same goes here
+                gatt.writeCharacteristic(writeCharacteristic)
+            }
+        }
+    }
+
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    private suspend fun awaitGattResponse(
+        request: ByteArray,
+        timeout: Long,
+    ): Result<ByteArray> {
+        return try {
+            val result = withTimeout(timeout.milliseconds) {
+                writeGattRequest(request)
+            }
+            Result.success(result)
+        } catch (e: TimeoutCancellationException) {
+            val timeoutException = TimeoutException("No response from the device")
+            timeoutException.message?.let { Log.i(TAG, it) }
+            writeContinuation?.cancel(e)
+            cleanupContinuation()
+            Result.failure(timeoutException)
+        }
+    }
+
+    override fun notifyResponse(response: ByteArray) {
+        writeContinuation?.let { continuation ->
+            if (continuation.isActive) {
+                continuation.resume(response) { cause, _, _ ->
+                    onWriteCanceled(cause)
+                }
+                cleanupContinuation()
+            }
+        }
+    }
+
+    private fun cleanupContinuation() {
+        writeContinuation = null
+    }
+
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    override fun connect() {
+        Log.i(TAG, "Connecting to GATT server")
+        gatt.connect()
+    }
+
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    override fun disconnect() {
+        Log.i(TAG, "Disconnecting from GATT server")
+        gatt.disconnect()
+    }
+
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    override fun close() {
+        Log.i(TAG, "Closing GATT connection")
+        gatt.close()
+    }
+
+    private fun onWriteCanceled(cause: Throwable?) {
+        writeContinuation = null
+    }
+
+    companion object {
+        private const val TAG = "BluetoothDeviceConnectionImpl"
+        private const val REQUEST_TIMEOUT_MS = 2_000L
+        private const val WRITE_QUEUE_SIZE = 100
+    }
+}

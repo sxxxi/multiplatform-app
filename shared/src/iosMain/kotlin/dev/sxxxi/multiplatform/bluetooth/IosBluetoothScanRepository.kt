@@ -1,7 +1,7 @@
 package dev.sxxxi.multiplatform.bluetooth
 
 import dev.sxxxi.multiplatform.domain.bluetooth.BleDevice
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothDeviceScanService
+import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothScanRepository
 import platform.CoreBluetooth.*
 import platform.darwin.NSObject
 import kotlinx.coroutines.*
@@ -9,11 +9,10 @@ import kotlinx.coroutines.flow.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import platform.Foundation.NSLog
-import kotlin.uuid.Uuid
 
-class IosBluetoothDeviceScanService(
+class IosBluetoothScanRepository(
     private val scannerScope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-) : BluetoothDeviceScanService {
+) : BluetoothScanRepository {
 
     // On iOS, the CentralManager drives all BLE actions
     private var centralManager: CBCentralManager? = null
@@ -54,7 +53,7 @@ class IosBluetoothDeviceScanService(
             nativeSet.map { peripheral ->
                 BleDevice(
                     // iOS hides MAC addresses, so we map Apple's tracking NSUUID directly to your KMP Uuid
-                    id = Uuid.parse(peripheral.identifier.UUIDString),
+                    id = peripheral.identifier.UUIDString,
                     name = peripheral.name ?: "Unknown iOS Device"
                 )
             }
@@ -82,7 +81,7 @@ class IosBluetoothDeviceScanService(
             NSLog("[$TAG] Starting iOS BLE Scan...")
             // Passing null means "scan for all BLE devices"
             manager.scanForPeripheralsWithServices(serviceUUIDs = null, options = null)
-            startTimer(BluetoothDeviceScanService.DEFAULT_SCAN_PERIOD_MILLIS.milliseconds)
+            startTimer(BluetoothScanRepository.DEFAULT_SCAN_PERIOD_MILLIS.milliseconds)
         } else {
             NSLog("[$TAG] Cannot scan. Central Manager State is: ${manager.state}")
         }

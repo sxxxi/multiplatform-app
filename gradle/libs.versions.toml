@@ -1,6 +1,6 @@
 [versions]
-agp = "9.0.1"
-android-compileSdk = "36"
+agp = "9.2.1"
+android-compileSdk = "37"
 android-minSdk = "26"
 android-targetSdk = "36"
 androidx-activity = "1.13.0"
@@ -13,6 +13,7 @@ composeMultiplatform = "1.11.1"
 compose-multiplatform-adaptive = "1.3.0-beta02"
 compose-multiplatform-lifecycle = "2.10.0"
 junit = "4.13.2"
+kableCore = "0.44.0"
 koin-bom = "4.2.2"
 koin-plugin = "1.0.1"
 kotlin = "2.4.0"
@@ -22,6 +23,7 @@ multiplatform-nav3-ui = "1.1.1"
 kotlin-serialization = "2.4.0"
 
 [libraries]
+kable-core = { module = "com.juul.kable:kable-core", version.ref = "kableCore" }
 koin-android = { module = "io.insert-koin:koin-android" }
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin-bom" }
 koin-compose = { module = "io.insert-koin:koin-compose" }

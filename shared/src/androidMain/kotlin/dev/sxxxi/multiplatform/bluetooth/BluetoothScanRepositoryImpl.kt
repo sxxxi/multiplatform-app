@@ -9,7 +9,7 @@ import android.bluetooth.le.ScanResult
 import android.util.Log
 import androidx.annotation.RequiresPermission
 import dev.sxxxi.multiplatform.domain.bluetooth.BleDevice
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothDeviceScanService
+import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothScanRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,10 +25,10 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
-class BluetoothDeviceScanServiceImpl(
+class BluetoothScanRepositoryImpl(
     bluetoothManager: BluetoothManager,
     private val scannerScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
-) : BluetoothDeviceScanService {
+) : BluetoothScanRepository {
     private val bluetoothAdapter = bluetoothManager.adapter
     private val leScanner = bluetoothAdapter?.bluetoothLeScanner
     private val devices = MutableStateFlow<Set<BluetoothDevice>>(setOf())
@@ -37,7 +37,7 @@ class BluetoothDeviceScanServiceImpl(
         .map { nativeList ->
             nativeList.map { bluetoothDevice ->
                 BleDevice(
-                    id = macToUuid(bluetoothDevice.address),
+                    id = bluetoothDevice.address,
                     name = bluetoothDevice.name
                 )
             }
@@ -49,6 +49,7 @@ class BluetoothDeviceScanServiceImpl(
         )
     private var scanTimer: Job? = null;
     private val scanCallback = object : ScanCallback() {
+        @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
         override fun onScanResult(callbackType: Int, result: ScanResult?) {
             super.onScanResult(callbackType, result)
 
@@ -75,7 +76,7 @@ class BluetoothDeviceScanServiceImpl(
 
         leScanner?.let  { leScanner ->
             leScanner.startScan(scanCallback)
-            startTimer(BluetoothDeviceScanService.DEFAULT_SCAN_PERIOD_MILLIS.milliseconds)
+            startTimer(BluetoothScanRepository.DEFAULT_SCAN_PERIOD_MILLIS.milliseconds)
         } ?: {
             Log.e(TAG, "BLE scanner not available")
         }
