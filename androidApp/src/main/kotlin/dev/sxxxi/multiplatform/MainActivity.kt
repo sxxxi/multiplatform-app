@@ -12,6 +12,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
+import dev.sxxxi.multiplatform.ui.App
 
 class MainActivity : ComponentActivity() {
 

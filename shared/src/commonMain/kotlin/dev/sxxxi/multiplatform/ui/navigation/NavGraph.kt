@@ -3,7 +3,10 @@ package dev.sxxxi.multiplatform.ui.navigation
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
+import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordItem
 import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordScreen
+import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordUiState
+import dev.sxxxi.multiplatform.ui.diagnosisrecord.EngineSpeedRecordItem
 import dev.sxxxi.multiplatform.ui.enginemonitor.EngineMonitorScreen
 import dev.sxxxi.multiplatform.ui.enginemonitor.EngineMonitorViewModel
 import dev.sxxxi.multiplatform.ui.mainmenu.MainMenuScreen
@@ -28,6 +31,15 @@ fun EntryProviderScope<Screen>.engineMonitor() {
 
 fun EntryProviderScope<Screen>.diagnosisRecord() {
     entry<DiagnosisRecord> {
-        DiagnosisRecordScreen()
+        val uiState = DiagnosisRecordUiState(
+            serialNumber = "6S1-8591A-53",
+            diagnosisRecords = List(16) {
+                DiagnosisRecordItem(5, "Test Sensor", 10)
+            },
+            engineSpeedRecords = List(16) {
+                EngineSpeedRecordItem(1000, 2000, 3.5)
+            }
+        )
+        DiagnosisRecordScreen(uiState = uiState)
     }
 }

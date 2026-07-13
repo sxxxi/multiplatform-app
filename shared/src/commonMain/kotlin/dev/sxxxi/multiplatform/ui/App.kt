@@ -26,6 +26,7 @@ fun App() {
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
+                .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize(),
         ) {
             NavRoot(

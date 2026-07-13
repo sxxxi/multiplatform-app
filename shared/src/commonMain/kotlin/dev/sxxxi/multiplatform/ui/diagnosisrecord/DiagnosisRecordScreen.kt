@@ -34,15 +34,7 @@ private val cardShape = ShapeDefaults.Small
 @OptIn(ExperimentalGridApi::class)
 @Composable
 fun DiagnosisRecordScreen(
-    uiState: DiagnosisRecordUiState = DiagnosisRecordUiState(
-        serialNumber = "6S1-8591A-53",
-        diagnosisRecords = List(160) {
-            DiagnosisRecordItem(5, "Test Sensor", 10)
-        },
-        engineSpeedRecords = List(160) {
-            EngineSpeedRecordItem(1000, 2000, 3.5)
-        }
-    )
+    uiState: DiagnosisRecordUiState,
 ) {
     Box(
         modifier = Modifier
