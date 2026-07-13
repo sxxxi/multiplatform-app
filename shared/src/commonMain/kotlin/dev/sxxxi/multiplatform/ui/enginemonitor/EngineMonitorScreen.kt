@@ -1,5 +1,6 @@
 package dev.sxxxi.multiplatform.ui.enginemonitor
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalGridApi
@@ -40,7 +41,9 @@ fun EngineMonitorScreen(
     uiState: EngineMonitorUiState = EngineMonitorUiState(),
 ) {
     LazyVerticalGrid(
-        modifier = engineParamModifier.then(modifier),
+        modifier = engineParamModifier
+            .then(modifier)
+            .background(MaterialTheme.colorScheme.background),
         columns = GridCells.Fixed(2),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
