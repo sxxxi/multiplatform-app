@@ -29,6 +29,7 @@ private val navButtonModifier = Modifier
 @OptIn(ExperimentalGridApi::class)
 fun MainMenuScreen(
     onNavigateEngineMonitor: () -> Unit = {},
+    onNavigateDiagnosisRecord: () -> Unit = {},
 ) {
     Grid(
         config = {
@@ -39,7 +40,7 @@ fun MainMenuScreen(
     ) {
         NavButton(
             label = Res.string.mainmenu_btn_diag_record,
-            onClick = {  }
+            onClick = onNavigateDiagnosisRecord
         )
         NavButton(
             label = Res.string.mainmenu_btn_engine_monitor,

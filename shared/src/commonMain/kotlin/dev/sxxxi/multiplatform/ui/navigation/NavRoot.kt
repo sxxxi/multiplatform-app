@@ -22,6 +22,7 @@ fun NavRoot(modifier: Modifier) {
     val entryProvider: (Screen) -> NavEntry<Screen> = entryProvider {
         mainMenu(navigate = { backStack.add(it) })
         engineMonitor()
+        diagnosisRecord()
     }
 
     Column(

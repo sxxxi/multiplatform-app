@@ -1,5 +1,6 @@
 package dev.sxxxi.multiplatform.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeContentPadding
@@ -15,6 +16,7 @@ fun App() {
     MaterialTheme {
         Column(
             modifier = Modifier
+                .background(MaterialTheme.colorScheme.background)
                 .safeContentPadding()
                 .fillMaxSize(),
         ) {

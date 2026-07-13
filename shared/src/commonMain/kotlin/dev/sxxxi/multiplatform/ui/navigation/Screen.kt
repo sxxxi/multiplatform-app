@@ -12,4 +12,5 @@ data object MainMenu : Screen
 @Serializable
 data object EngineMonitor : Screen
 
-
+@Serializable
+data object DiagnosisRecord : Screen
