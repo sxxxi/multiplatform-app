@@ -1,4 +1,4 @@
-package dev.sxxxi.multiplatform.ui.screens
+package dev.sxxxi.multiplatform.ui.mainmenu
 
 import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
@@ -28,7 +28,7 @@ private val navButtonModifier = Modifier
 @Composable
 @OptIn(ExperimentalGridApi::class)
 fun MainMenuScreen(
-    onNavigateEngineMonitor: () -> Unit
+    onNavigateEngineMonitor: () -> Unit = {},
 ) {
     Grid(
         config = {

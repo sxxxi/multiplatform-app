@@ -10,8 +10,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
-import dev.sxxxi.multiplatform.ui.screens.EngineMonitorScreen
-import dev.sxxxi.multiplatform.ui.screens.MainMenuScreen
+import dev.sxxxi.multiplatform.ui.mainmenu.MainMenuScreen
 
 
 @Composable
@@ -20,14 +19,14 @@ fun NavRoot(modifier: Modifier) {
         serializer = SnapshotStateListSerializer()
     ) { mutableStateListOf<Screen>(MainMenu) }
 
-    val entryProvider: (Any) -> NavEntry<Any> = entryProvider {
-        entry<MainMenu> {
-            MainMenuScreen(onNavigateEngineMonitor = { backStack.add(EngineMonitor) })
-        }
-        entry<EngineMonitor> { EngineMonitorScreen() }
+    val entryProvider: (Screen) -> NavEntry<Screen> = entryProvider {
+        mainMenu(navigate = { backStack.add(it) })
+        engineMonitor()
     }
 
-    Column(modifier = modifier) {
+    Column(
+        modifier = modifier
+    ) {
         NavDisplay(
             modifier = Modifier.fillMaxSize(),
             backStack = backStack,
