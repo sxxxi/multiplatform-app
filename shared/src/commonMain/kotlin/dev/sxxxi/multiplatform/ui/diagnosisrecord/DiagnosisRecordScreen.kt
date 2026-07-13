@@ -1,6 +1,7 @@
 package dev.sxxxi.multiplatform.ui.diagnosisrecord
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
@@ -43,28 +44,33 @@ fun DiagnosisRecordScreen(
         }
     )
 ) {
-    Column (
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        ScreenHeader(uiState.serialNumber)
-        Spacer(Modifier.height(8.dp))
-        Grid(
-            modifier = Modifier.fillMaxSize(),
-            config = {
-                column(1f)
-                row(0.5f)
-                row(0.5f)
-                gap(8.dp)
-            }
+        Column (
+            modifier = Modifier
+                .padding(8.dp),
         ) {
-            DiagnosisRecords(
-                items = uiState.diagnosisRecords
-            )
-            EngineSpeedRecords(
-                items = uiState.engineSpeedRecords
-            )
+            ScreenHeader(uiState.serialNumber)
+            Spacer(Modifier.height(8.dp))
+            Grid(
+                modifier = Modifier.fillMaxSize(),
+                config = {
+                    column(1f)
+                    row(0.5f)
+                    row(0.5f)
+                    gap(8.dp)
+                }
+            ) {
+                DiagnosisRecords(
+                    items = uiState.diagnosisRecords
+                )
+                EngineSpeedRecords(
+                    items = uiState.engineSpeedRecords
+                )
+            }
         }
     }
 }

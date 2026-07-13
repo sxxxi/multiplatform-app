@@ -29,7 +29,7 @@ fun NavRoot(modifier: Modifier) {
         modifier = modifier
     ) {
         NavDisplay(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier,
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
             entryProvider = entryProvider,

@@ -40,16 +40,21 @@ fun EngineMonitorScreen(
     modifier: Modifier = Modifier,
     uiState: EngineMonitorUiState = EngineMonitorUiState(),
 ) {
-    LazyVerticalGrid(
-        modifier = engineParamModifier
-            .then(modifier)
-            .background(MaterialTheme.colorScheme.background),
-        columns = GridCells.Fixed(2),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    Box(
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.background)
+            .then(modifier),
     ) {
-        items(uiState.engineParams) {
-            EngineParam(param = it)
+        LazyVerticalGrid(
+            modifier = engineParamModifier
+                .padding(8.dp),
+            columns = GridCells.Fixed(2),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(uiState.engineParams) {
+                EngineParam(param = it)
+            }
         }
     }
 }
