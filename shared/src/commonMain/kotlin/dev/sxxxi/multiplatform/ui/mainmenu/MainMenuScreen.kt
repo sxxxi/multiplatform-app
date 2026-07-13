@@ -46,6 +46,7 @@ fun MainMenuScreen(
             label = Res.string.mainmenu_btn_engine_monitor,
             onClick = onNavigateEngineMonitor
         )
+        /*
         NavButton(
             label = Res.string.mainmenu_btn_tachometer,
             onClick = {  }
@@ -66,6 +67,7 @@ fun MainMenuScreen(
             label = Res.string.mainmenu_btn_settings,
             onClick = {  }
         )
+         */
     }
 }
 
