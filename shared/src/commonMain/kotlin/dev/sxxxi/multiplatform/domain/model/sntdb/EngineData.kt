@@ -7,9 +7,19 @@ data class EngineData(
     val page: Int = 0,
     val rawValue: Int = 0,
 ) {
+
+    override fun hashCode(): Int {
+        var result = id
+        result = 31 * result + page
+        result = 31 * result + rawValue
+        result = 31 * result + opCode.contentHashCode()
+        result = 31 * result + unit.hashCode()
+        return result
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
+        if (other == null || this::class != other::class) return false
 
         other as EngineData
 
@@ -20,14 +30,5 @@ data class EngineData(
         if (unit != other.unit) return false
 
         return true
-    }
-
-    override fun hashCode(): Int {
-        var result = id
-        result = 31 * result + page
-        result = 31 * result + rawValue
-        result = 31 * result + opCode.contentHashCode()
-        result = 31 * result + unit.hashCode()
-        return result
     }
 }

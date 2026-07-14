@@ -2,11 +2,12 @@ package dev.sxxxi.multiplatform.bluetooth
 
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BleDevice
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothScanRepository
+import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothScanRepository.Companion.TAG
 import platform.CoreBluetooth.*
 import platform.darwin.NSObject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import kotlin.time.Duration
+import kotlinx.coroutines.channels.awaitClose
 import kotlin.time.Duration.Companion.milliseconds
 import platform.Foundation.NSLog
 
@@ -16,12 +17,17 @@ class IosBluetoothScanRepository(
 
     // On iOS, the CentralManager drives all BLE actions
     private var centralManager: CBCentralManager? = null
+    private var activeScanJob: Job? = null
 
-    // Holds the underlying native discovered peripherals
-    private val peripherals = MutableStateFlow<Set<CBPeripheral>>(setOf())
-    private var scanTimer: Job? = null
+    private val _scanResults = MutableStateFlow<List<BleDevice>>(emptyList())
+    override val scanResults: StateFlow<List<BleDevice>> = _scanResults.asStateFlow()
+
+    private val _isScanning = MutableStateFlow(false)
+    override val isScanning: StateFlow<Boolean> = _isScanning.asStateFlow()
 
     // Bridge the CoreBluetooth Delegate calls over to our service
+    private val discoveredPeripherals = MutableSharedFlow<CBPeripheral>(extraBufferCapacity = 64)
+
     private val centralDelegate = object : NSObject(), CBCentralManagerDelegateProtocol {
 
         override fun centralManagerDidUpdateState(central: CBCentralManager) {
@@ -39,7 +45,7 @@ class IosBluetoothScanRepository(
             advertisementData: Map<Any?, *>,
             RSSI: platform.Foundation.NSNumber
         ) {
-            peripherals.update { it + didDiscoverPeripheral }
+            discoveredPeripherals.tryEmit(didDiscoverPeripheral)
         }
     }
 
@@ -48,70 +54,71 @@ class IosBluetoothScanRepository(
         centralManager = CBCentralManager(delegate = centralDelegate, queue = null)
     }
 
-    override val scanResults: StateFlow<List<BleDevice>> = peripherals
-        .map { nativeSet ->
-            nativeSet.map { peripheral ->
-                BleDevice(
-                    // iOS hides MAC addresses, so we map Apple's tracking NSUUID directly to your KMP Uuid
-                    id = peripheral.identifier.UUIDString,
-                    name = peripheral.name ?: "Unknown iOS Device"
-                )
-            }
-        }
-        .stateIn(
-            scope = scannerScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
+    override fun startScan() {
+        stopScan()
+        _scanResults.value = emptyList()
+        _isScanning.value = true
 
-    override fun scan() {
-        val manager = centralManager
-        if (manager == null) {
+        val manager = centralManager ?: run {
             NSLog("[$TAG] CBCentralManager not initialized")
+            _isScanning.value = false
             return
         }
 
-        if (isScanning()) {
-            stopScan()
-        }
-        clearResults()
-
-        // Guard check: iOS crashes or rejects scanning if the antenna isn't powered on
-        if (manager.state == CBCentralManagerStatePoweredOn) {
-            NSLog("[$TAG] Starting iOS BLE Scan...")
-            // Passing null means "scan for all BLE devices"
-            manager.scanForPeripheralsWithServices(serviceUUIDs = null, options = null)
-            startTimer(BluetoothScanRepository.DEFAULT_SCAN_PERIOD_MILLIS.milliseconds)
-        } else {
-            NSLog("[$TAG] Cannot scan. Central Manager State is: ${manager.state}")
+        activeScanJob = scannerScope.launch {
+            try {
+                scanColdFlow(manager).collect { devices ->
+                    _scanResults.value = devices
+                }
+            } finally {
+                _isScanning.value = false
+            }
         }
     }
 
     override fun stopScan() {
-        stopTimer()
-        centralManager?.stopScan()
-        NSLog("[$TAG] Stopped iOS BLE Scan.")
+        activeScanJob?.cancel()
+        activeScanJob = null
+        _isScanning.value = false
     }
 
-    private fun isScanning() = scanTimer != null
+    private fun scanColdFlow(manager: CBCentralManager): Flow<List<BleDevice>> = callbackFlow {
+        val discoveredDevices = mutableSetOf<BleDevice>()
 
-    private fun clearResults() {
-        peripherals.value = setOf()
-    }
-
-    private fun startTimer(duration: Duration) {
-        scanTimer = scannerScope.launch {
-            delay(duration)
-            stopScan()
+        // Guard check: iOS crashes or rejects scanning if the antenna isn't powered on
+        if (manager.state != CBCentralManagerStatePoweredOn) {
+            NSLog("[$TAG] Cannot scan. Central Manager State is: ${manager.state}")
+            channel.close()
+            return@callbackFlow
         }
-    }
 
-    private fun stopTimer() {
-        scanTimer?.cancel()
-        scanTimer = null
-    }
+        NSLog("[$TAG] Starting iOS BLE Scan...")
+        // Passing null means "scan for all BLE devices"
+        manager.scanForPeripheralsWithServices(serviceUUIDs = null, options = null)
 
-    companion object {
-        const val TAG = "IosBluetoothDeviceScanService"
+        val collectJob = launch {
+            discoveredPeripherals.collect { peripheral ->
+                val bleDevice = BleDevice(
+                    // iOS hides MAC addresses, so we map Apple's tracking NSUUID directly to your KMP String ID
+                    id = peripheral.identifier.UUIDString,
+                    name = peripheral.name ?: "Unknown"
+                )
+                if (discoveredDevices.add(bleDevice)) {
+                    trySend(discoveredDevices.toList())
+                }
+            }
+        }
+
+        val timer = launch {
+            delay(BluetoothScanRepository.DEFAULT_SCAN_PERIOD_MILLIS.milliseconds)
+            channel.close()
+        }
+
+        awaitClose {
+            timer.cancel()
+            collectJob.cancel()
+            manager.stopScan()
+            NSLog("[$TAG] Stopped iOS BLE Scan.")
+        }
     }
 }
