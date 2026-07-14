@@ -3,6 +3,7 @@ package dev.sxxxi.multiplatform.di
 import dev.sxxxi.multiplatform.domain.repository.sntdb.EngineDataRepository
 import dev.sxxxi.multiplatform.domain.repository.sntdb.EngineDataRepositoryImpl
 import dev.sxxxi.multiplatform.domain.usecase.SendBluetoothRequestUseCase
+import dev.sxxxi.multiplatform.domain.usecase.UpdateEngineDataUseCase
 import dev.sxxxi.multiplatform.ui.app.AppViewModel
 import dev.sxxxi.multiplatform.ui.enginemonitor.EngineMonitorViewModel
 import dev.sxxxi.multiplatform.ui.widget.BottomBarViewModel
@@ -20,6 +21,7 @@ val viewModelModule = module {
 
 val useCaseModule = module {
     singleOf(::SendBluetoothRequestUseCase)
+    singleOf(::UpdateEngineDataUseCase)
 }
 
 val repositoryModule = module {

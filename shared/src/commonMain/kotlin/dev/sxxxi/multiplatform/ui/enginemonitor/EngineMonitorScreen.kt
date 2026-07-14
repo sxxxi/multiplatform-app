@@ -57,7 +57,7 @@ fun EngineMonitorScreen(
             Logger.i(tag = "UI") { "Starting Polling" }
             while (true) {
                 engineMonitorViewModel.updateParams()
-                delay(5000.milliseconds)
+                delay(500.milliseconds)
             }
         } else {
             Logger.i(tag = "UI") { "Stopping Polling" }

@@ -5,5 +5,5 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface EngineDataRepository {
     val engineData: StateFlow<List<EngineData>>
-    suspend fun updateEngineDataValues()
+    fun updateEngineDataValues(newData: List<EngineData>)
 }
