@@ -33,8 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import dev.sxxxi.multiplatform.domain.model.BluetoothConnectionState
-import dev.sxxxi.multiplatform.domain.model.BluetoothResponse
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothResponse
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch

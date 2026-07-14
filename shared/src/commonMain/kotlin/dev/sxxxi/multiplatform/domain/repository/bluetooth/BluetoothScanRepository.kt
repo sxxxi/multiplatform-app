@@ -1,6 +1,6 @@
-package dev.sxxxi.multiplatform.domain.repository
+package dev.sxxxi.multiplatform.domain.repository.bluetooth
 
-import dev.sxxxi.multiplatform.domain.model.BleDevice
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BleDevice
 import kotlinx.coroutines.flow.StateFlow
 
 interface BluetoothScanRepository {

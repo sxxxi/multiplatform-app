@@ -1,6 +1,6 @@
-package dev.sxxxi.multiplatform.domain.repository
+package dev.sxxxi.multiplatform.domain.repository.bluetooth
 
-import dev.sxxxi.multiplatform.domain.model.BluetoothConnectionState
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 

@@ -1,6 +1,6 @@
 package dev.sxxxi.multiplatform.ui.app
 
-import dev.sxxxi.multiplatform.domain.model.BluetoothConnectionState
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
 
 data class AppUiState(
     val scanResults: List<ScanResult> = emptyList(),

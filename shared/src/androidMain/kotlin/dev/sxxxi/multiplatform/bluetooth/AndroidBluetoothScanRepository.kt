@@ -7,9 +7,9 @@ import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.util.Log
 import androidx.annotation.RequiresPermission
-import dev.sxxxi.multiplatform.domain.model.BleDevice
-import dev.sxxxi.multiplatform.domain.repository.BluetoothScanRepository
-import dev.sxxxi.multiplatform.domain.repository.BluetoothScanRepository.Companion.TAG
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BleDevice
+import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothScanRepository
+import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothScanRepository.Companion.TAG
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

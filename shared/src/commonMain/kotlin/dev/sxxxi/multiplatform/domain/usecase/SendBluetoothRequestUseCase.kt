@@ -1,10 +1,10 @@
 package dev.sxxxi.multiplatform.domain.usecase
 
-import dev.sxxxi.multiplatform.domain.model.BluetoothConnection
-import dev.sxxxi.multiplatform.domain.repository.BluetoothConnectionRepository
-import dev.sxxxi.multiplatform.domain.model.BluetoothConnectionState
-import dev.sxxxi.multiplatform.domain.model.BluetoothRequest
-import dev.sxxxi.multiplatform.domain.model.BluetoothResponse
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection
+import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothRequest
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothResponse
 
 class SendBluetoothRequestUseCase(
     private val connectionRepository: BluetoothConnectionRepository,

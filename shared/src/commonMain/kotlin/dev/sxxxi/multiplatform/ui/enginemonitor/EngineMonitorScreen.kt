@@ -21,14 +21,23 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-
-private val engineMonitorScreenModifier = Modifier
-    .fillMaxSize()
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.touchlab.kermit.Logger
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Duration.Companion.milliseconds
 
 private val engineParamModifier = Modifier
         .fillMaxSize()
@@ -38,8 +47,23 @@ private val engineParamModifier = Modifier
 @OptIn(ExperimentalGridApi::class)
 fun EngineMonitorScreen(
     modifier: Modifier = Modifier,
+    engineMonitorViewModel: EngineMonitorViewModel = koinViewModel(),
     uiState: EngineMonitorUiState = EngineMonitorUiState(),
 ) {
+    val connectionState by engineMonitorViewModel.bluetoothConnectionState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(connectionState) {
+        if (connectionState is BluetoothConnectionState.Connected) {
+            Logger.i(tag = "UI") { "Starting Polling" }
+            while (true) {
+                engineMonitorViewModel.updateParams()
+                delay(5000.milliseconds)
+            }
+        } else {
+            Logger.i(tag = "UI") { "Stopping Polling" }
+        }
+    }
+
     Box(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.background)
