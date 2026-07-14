@@ -1,0 +1,32 @@
+package dev.sxxxi.multiplatform.domain.usecase
+
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnection
+import dev.sxxxi.multiplatform.domain.repository.BluetoothConnectionRepository
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnectionState
+import dev.sxxxi.multiplatform.domain.model.BluetoothRequest
+import dev.sxxxi.multiplatform.domain.model.BluetoothResponse
+
+class SendBluetoothRequestUseCase(
+    private val connectionRepository: BluetoothConnectionRepository,
+) {
+    suspend operator fun invoke(request: BluetoothRequest): Result<BluetoothResponse> {
+        try {
+            val requestRaw = request.toByteArray()
+            val connection = getConnection()
+            val res = connection.send(requestRaw).map { raw ->
+                BluetoothResponse.from(raw)
+            }
+            return res
+        } catch (e: IllegalStateException) {
+            return Result.failure(e)
+        }
+    }
+
+    private fun getConnection(): BluetoothConnection {
+        val state = connectionRepository.connectionState.value
+        if (state !is BluetoothConnectionState.Connected) {
+            throw IllegalStateException("Must be connected to a device before writing")
+        }
+        return state.connection
+    }
+}

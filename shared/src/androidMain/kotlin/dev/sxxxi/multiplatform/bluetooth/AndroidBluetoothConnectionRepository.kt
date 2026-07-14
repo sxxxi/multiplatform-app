@@ -12,12 +12,12 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresPermission
-import dev.sxxxi.multiplatform.bluetooth.BluetoothScanRepositoryImpl.Companion.TAG
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothConnectionRepository
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothConnectionRepository.Companion.CCCD_CHARACTERISTIC_UUID
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothConnectionRepository.Companion.READ_CHARACTERISTIC_UUID
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothConnectionRepository.Companion.WRITE_CHARACTERISTIC_UUID
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothConnectionState
+import dev.sxxxi.multiplatform.domain.repository.BluetoothConnectionRepository
+import dev.sxxxi.multiplatform.domain.repository.BluetoothConnectionRepository.Companion.CCCD_CHARACTERISTIC_UUID
+import dev.sxxxi.multiplatform.domain.repository.BluetoothConnectionRepository.Companion.READ_CHARACTERISTIC_UUID
+import dev.sxxxi.multiplatform.domain.repository.BluetoothConnectionRepository.Companion.TAG
+import dev.sxxxi.multiplatform.domain.repository.BluetoothConnectionRepository.Companion.WRITE_CHARACTERISTIC_UUID
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnectionState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,9 +28,11 @@ class AndroidBluetoothConnectionRepository(
     private val context: Context,
 ) : BluetoothConnectionRepository {
 
-    private val _state = MutableStateFlow<BluetoothConnectionState>(
-        BluetoothConnectionState.Disconnected)
     private val btAdapter = bluetoothManager.adapter
+
+    private val _state = MutableStateFlow<BluetoothConnectionState>(BluetoothConnectionState.Disconnected)
+    override val connectionState: StateFlow<BluetoothConnectionState> = _state.asStateFlow()
+
     private val gattCallback = object : BluetoothGattCallback() {
         @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
         override fun onConnectionStateChange(gatt: BluetoothGatt?, status: Int, newState: Int) {
@@ -117,7 +119,7 @@ class AndroidBluetoothConnectionRepository(
             value: ByteArray
         ) {
             super.onCharacteristicChanged(gatt, characteristic, value)
-            if (characteristic.uuid == READ_CHARACTERISTIC_UUID) {
+            if (characteristic.uuid.equals(READ_CHARACTERISTIC_UUID.toJavaUuid())) {
                 getActiveConnection()?.connection?.notifyResponse(value)
             }
         }
@@ -132,7 +134,7 @@ class AndroidBluetoothConnectionRepository(
     }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    override fun connect(identifier: String): StateFlow<BluetoothConnectionState> {
+    override fun connect(identifier: String) {
         val device = btAdapter?.getRemoteDevice(identifier)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
@@ -142,11 +144,9 @@ class AndroidBluetoothConnectionRepository(
             @Suppress("DEPRECATION")
             device?.connectGatt(context, false, gattCallback)
         }
-
-        return _state.asStateFlow()
     }
 
-    override fun disconnect(identifier: String) {
+    override fun disconnect() {
         getActiveConnection()?.connection?.disconnect()
     }
 }

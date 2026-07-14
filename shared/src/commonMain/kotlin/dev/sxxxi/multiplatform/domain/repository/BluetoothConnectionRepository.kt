@@ -1,14 +1,16 @@
-package dev.sxxxi.multiplatform.domain.bluetooth
+package dev.sxxxi.multiplatform.domain.repository
 
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnectionState
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 interface BluetoothConnectionRepository {
-    fun connect(identifier: String): StateFlow<BluetoothConnectionState>
-    fun disconnect(identifier: String)
+    val connectionState: StateFlow<BluetoothConnectionState>
+    fun connect(identifier: String)
+    fun disconnect()
 
     companion object {
-        private const val TAG = "BluetoothConnectionRepositoryImpl"
+        const val TAG = "BluetoothConnectionRepository"
         val SERVICE_UUID = Uuid.parse("7713FCE2-64F9-4B02-8AF4-2B9BBDA0DB2E")
         val WRITE_CHARACTERISTIC_UUID =
             Uuid.parse("73867F0B-4FDF-4DAF-99E3-89B3CC28F267")

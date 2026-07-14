@@ -1,6 +1,5 @@
 package dev.sxxxi.multiplatform.ui.widget
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,7 +14,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -24,10 +21,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,16 +33,29 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnectionState
+import dev.sxxxi.multiplatform.domain.model.BluetoothResponse
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 
 @Composable
 fun BottomBarWidget(
-    scanResults: List<ScanResult> = emptyList(),
+    uiState: BottomBarUiState = BottomBarUiState(),
     onStartScan: () -> Unit = {},
     onStopScan: () -> Unit = {},
+    onConnect: (id: String) -> Unit = {},
+    onDisconnect: () -> Unit = {},
+
+    onSend: () -> Flow<BluetoothResponse?> = { emptyFlow() },
 ) {
     var scannerVisible by remember{ mutableStateOf(false) }
+    val isConnected = uiState.connectionState is BluetoothConnectionState.Connected
+    var btRes: BluetoothResponse? by remember {mutableStateOf(null)}
 
-    fun startScan() {
+    val scope = rememberCoroutineScope()
+
+    val startScan = {
         scannerVisible = true
         onStartScan()
     }
@@ -52,6 +63,12 @@ fun BottomBarWidget(
     fun stopScan() {
         scannerVisible = false
         onStopScan()
+    }
+
+    LaunchedEffect(isConnected, scannerVisible) {
+        if (scannerVisible && isConnected) {
+            scannerVisible = false
+        }
     }
 
     Box(
@@ -65,9 +82,22 @@ fun BottomBarWidget(
                 .padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            ConnectionSwitch { startScan() }
+            ConnectionSwitch(
+                isConnected = isConnected,
+                onScan = startScan,
+                onDisconnect = onDisconnect
+            )
             SaveButton()
-            SendButton()
+            SendButton(
+                onClick = {
+                    scope.launch {
+                        onSend().collect {
+                            btRes = it
+                        }
+                    }
+                }
+            )
+            Text(btRes?.body?.data?.toHexString(HexFormat.UpperCase) ?: "")
         }
     }
 
@@ -76,11 +106,15 @@ fun BottomBarWidget(
             Card {
                 Column(
                     modifier = Modifier
+                        .fillMaxWidth( )
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text("Choose a device")
-                    ScanResults(scanResults)
+                    ScanResults(
+                        results = uiState.scanResults,
+                        onItemClick = onConnect
+                    )
                 }
             }
         }
@@ -88,7 +122,10 @@ fun BottomBarWidget(
 }
 
 @Composable
-private fun ScanResults(results: List<ScanResult>) {
+private fun ScanResults(
+    results: List<ScanResult>,
+    onItemClick: (id: String) -> Unit = {},
+) {
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
@@ -96,7 +133,10 @@ private fun ScanResults(results: List<ScanResult>) {
             .verticalScroll(scrollState)
     ) {
         results.forEach {
-            ScanResultUi(it)
+            ScanResultUi(
+                item = it,
+                onScanResultClick = onItemClick
+            )
         }
     }
 }
@@ -104,12 +144,16 @@ private fun ScanResults(results: List<ScanResult>) {
 @Composable
 private fun ScanResultUi(
     item: ScanResult,
-    onScanResultClick: () -> Unit = {}
+    onScanResultClick: (id: String) -> Unit = {}
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onScanResultClick),
+            .clickable(
+                onClick = {
+                    onScanResultClick(item.id)
+                }
+            ),
         shape = CardDefaults.outlinedShape
     ) {
         Text(
@@ -121,7 +165,24 @@ private fun ScanResultUi(
 }
 
 @Composable
-private fun ConnectionSwitch(onClick: () -> Unit) {
+private fun ConnectionSwitch(
+    isConnected: Boolean,
+    onScan: () -> Unit,
+    onDisconnect: () -> Unit,
+) {
+    val label = if (isConnected) {
+        "Connected"
+    } else {
+        "Connect"
+    }
+
+    val onClick = if (isConnected) {
+        onDisconnect
+    } else {
+        onScan
+    }
+
+
     BottomButton(
         contentPaddingValues = PaddingValues(start = 16.dp, end = 16.dp),
         onClick = onClick,
@@ -130,8 +191,8 @@ private fun ConnectionSwitch(onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                StatusIndicator(false)
-                Text(text = "Connect")
+                StatusIndicator(isConnected)
+                Text(text = label)
             }
         }
     )
@@ -145,9 +206,10 @@ private fun SaveButton() {
 }
 
 @Composable
-private fun SendButton() {
+private fun SendButton(onClick: () -> Unit = {}) {
     BottomButton(
-        { Text(text = "Send") }
+        label = { Text(text = "Send") },
+        onClick = onClick,
     )
 }
 
@@ -190,7 +252,9 @@ private fun BottomBarWidgetPreview() {
 @Composable
 @Preview
 private fun ScanResultsPreview() {
-    ScanResults(List(20) {
-        ScanResult("ID", "NAME")
-    })
+    ScanResults(
+        results = List(20) {
+            ScanResult("ID", "NAME")
+        }
+    )
 }

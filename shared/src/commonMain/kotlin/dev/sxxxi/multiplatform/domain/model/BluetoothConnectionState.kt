@@ -1,4 +1,4 @@
-package dev.sxxxi.multiplatform.domain.bluetooth
+package dev.sxxxi.multiplatform.domain.model
 
 sealed interface BluetoothConnectionState {
     data object Disconnecting : BluetoothConnectionState

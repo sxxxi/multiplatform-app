@@ -1,20 +1,29 @@
 package dev.sxxxi.multiplatform.di
 
+import dev.sxxxi.multiplatform.domain.usecase.SendBluetoothRequestUseCase
+import dev.sxxxi.multiplatform.ui.app.AppViewModel
 import dev.sxxxi.multiplatform.ui.enginemonitor.EngineMonitorViewModel
 import dev.sxxxi.multiplatform.ui.widget.BottomBarViewModel
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-val commonModule = module {
+val viewModelModule = module {
+    viewModelOf(::AppViewModel)
     viewModelOf(::EngineMonitorViewModel)
     viewModelOf(::BottomBarViewModel)
+}
 
-    /*
-    single<BluetoothDeviceScanService> {
-        KableBleScanService()
-    }
-     */
+val useCaseModule = module {
+    singleOf(::SendBluetoothRequestUseCase)
+}
+
+val commonModule = module {
+    includes(
+        viewModelModule,
+        useCaseModule
+    )
 }
 
 expect fun platformModule(): Module

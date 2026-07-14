@@ -6,7 +6,10 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresPermission
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothConnection
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnection
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnection.Companion.REQUEST_TIMEOUT_MS
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnection.Companion.TAG
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnection.Companion.WRITE_QUEUE_SIZE
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -54,8 +57,8 @@ class AndroidBluetoothConnection(
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     private suspend fun writeGattRequest(buf: ByteArray): ByteArray {
         return suspendCancellableCoroutine { continuation ->
-            continuation.invokeOnCancellation { t ->
-                onWriteCanceled(t)
+            continuation.invokeOnCancellation { _ ->
+                writeContinuation = null
             }
             writeContinuation = continuation
             Log.d(TAG, "Writing to the device")
@@ -98,8 +101,8 @@ class AndroidBluetoothConnection(
     override fun notifyResponse(response: ByteArray) {
         writeContinuation?.let { continuation ->
             if (continuation.isActive) {
-                continuation.resume(response) { cause, _, _ ->
-                    onWriteCanceled(cause)
+                continuation.resume(response) { _, _, _ ->
+                    writeContinuation = null
                 }
                 cleanupContinuation()
             }
@@ -126,15 +129,5 @@ class AndroidBluetoothConnection(
     override fun close() {
         Log.i(TAG, "Closing GATT connection")
         gatt.close()
-    }
-
-    private fun onWriteCanceled(cause: Throwable?) {
-        writeContinuation = null
-    }
-
-    companion object {
-        private const val TAG = "BluetoothDeviceConnectionImpl"
-        private const val REQUEST_TIMEOUT_MS = 2_000L
-        private const val WRITE_QUEUE_SIZE = 100
     }
 }

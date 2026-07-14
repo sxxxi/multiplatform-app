@@ -1,7 +1,7 @@
 package dev.sxxxi.multiplatform.ui.enginemonitor
 
 import androidx.lifecycle.ViewModel
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothScanRepository
+import dev.sxxxi.multiplatform.domain.repository.BluetoothScanRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -17,7 +17,4 @@ class EngineMonitorViewModel(
         )
     )
     val engineMonitorUiState = _engineMonitorUiState.asStateFlow()
-
-    val scanResults = scanService.scanResults
-    fun scan() = scanService.scan()
 }

@@ -1,7 +1,7 @@
 package dev.sxxxi.multiplatform.bluetooth
 
-import dev.sxxxi.multiplatform.domain.bluetooth.BleDevice
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothScanRepository
+import dev.sxxxi.multiplatform.domain.model.BleDevice
+import dev.sxxxi.multiplatform.domain.repository.BluetoothScanRepository
 import platform.CoreBluetooth.*
 import platform.darwin.NSObject
 import kotlinx.coroutines.*

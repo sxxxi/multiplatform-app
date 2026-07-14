@@ -64,6 +64,9 @@ kotlin {
             // Serialization
             implementation(libs.kotlinx.serialization.json)
 
+            // Logging
+            implementation(libs.kermit)
+
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

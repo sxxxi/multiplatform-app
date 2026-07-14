@@ -1,7 +1,11 @@
 package dev.sxxxi.multiplatform.ui.widget
 
+import dev.sxxxi.multiplatform.domain.model.BluetoothConnectionState
+
 data class BottomBarUiState(
-    val scanResults: List<ScanResult> = emptyList()
+    val scanResults: List<ScanResult> = emptyList(),
+    val showScanResults: Boolean = false,
+    val connectionState: BluetoothConnectionState = BluetoothConnectionState.Disconnected,
 )
 
 data class ScanResult(

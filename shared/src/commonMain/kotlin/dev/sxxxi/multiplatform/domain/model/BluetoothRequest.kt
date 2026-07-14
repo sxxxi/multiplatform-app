@@ -1,4 +1,4 @@
-package dev.sxxxi.multiplatform.domain.bluetooth
+package dev.sxxxi.multiplatform.domain.model
 
 data class BluetoothRequest(
     val header: Header,

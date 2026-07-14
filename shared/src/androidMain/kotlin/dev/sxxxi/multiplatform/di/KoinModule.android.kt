@@ -3,9 +3,9 @@ package dev.sxxxi.multiplatform.di
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import dev.sxxxi.multiplatform.bluetooth.AndroidBluetoothConnectionRepository
-import dev.sxxxi.multiplatform.bluetooth.BluetoothScanRepositoryImpl
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothConnectionRepository
-import dev.sxxxi.multiplatform.domain.bluetooth.BluetoothScanRepository
+import dev.sxxxi.multiplatform.bluetooth.AndroidBluetoothScanRepository
+import dev.sxxxi.multiplatform.domain.repository.BluetoothConnectionRepository
+import dev.sxxxi.multiplatform.domain.repository.BluetoothScanRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.Module
@@ -19,17 +19,17 @@ actual fun platformModule(): Module = module {
         val context: Context = get()
         context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
     }
-
-    single<CoroutineScope>(named("backgroundScope")) {
-        CoroutineScope(Dispatchers.IO)
+    single<CoroutineScope>(named("main")) {
+        CoroutineScope(Dispatchers.Main.immediate)
     }
 }
 
 actual fun bluetoothModule() = module {
+    singleOf(::AndroidBluetoothScanRepository) bind BluetoothScanRepository::class
     single<BluetoothScanRepository> {
-        BluetoothScanRepositoryImpl(
+        AndroidBluetoothScanRepository(
             bluetoothManager = get(),
-            scannerScope = get(named("backgroundScope"))
+            scannerScope = get(named("main"))
         )
     }
     singleOf(::AndroidBluetoothConnectionRepository) bind BluetoothConnectionRepository::class

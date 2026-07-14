@@ -1,25 +1,17 @@
-package dev.sxxxi.multiplatform.ui
+package dev.sxxxi.multiplatform.ui.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalGridApi
-import androidx.compose.foundation.layout.Grid
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeContent
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.sxxxi.multiplatform.ui.navigation.NavRoot
-import dev.sxxxi.multiplatform.ui.widget.BottomBarViewModel
 import dev.sxxxi.multiplatform.ui.widget.BottomBarWidget
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -27,8 +19,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 @Preview
 fun App() {
-    val bottomBarViewModel: BottomBarViewModel = koinViewModel()
-    val bottomBarUiState by bottomBarViewModel.uiState.collectAsStateWithLifecycle()
+    val appViewModel: AppViewModel = koinViewModel()
+    val bottomBarUiState by appViewModel.uiState.collectAsStateWithLifecycle()
 
     MaterialTheme {
         Column(
@@ -43,9 +35,12 @@ fun App() {
                     .background(MaterialTheme.colorScheme.background)
             )
             BottomBarWidget(
-                scanResults = bottomBarUiState.scanResults,
-                onStartScan = { bottomBarViewModel.scan() },
-                onStopScan = { bottomBarViewModel.stopScan() },
+                uiState = bottomBarUiState,
+                onStartScan = { appViewModel.scan() },
+                onStopScan = { appViewModel.stopScan() },
+                onConnect = appViewModel::connect,
+                onDisconnect = appViewModel::disconnect,
+                onSend = appViewModel::sendRequest,
             )
         }
     }
