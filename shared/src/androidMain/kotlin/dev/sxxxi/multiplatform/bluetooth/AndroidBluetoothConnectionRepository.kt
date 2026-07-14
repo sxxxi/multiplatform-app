@@ -12,26 +12,53 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresPermission
+import co.touchlab.kermit.Logger
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository.Companion.CCCD_CHARACTERISTIC_UUID
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository.Companion.READ_CHARACTERISTIC_UUID
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository.Companion.TAG
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository.Companion.WRITE_CHARACTERISTIC_UUID
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
+import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository.Companion.SERVICE_UUID
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlin.uuid.toJavaUuid
-
 class AndroidBluetoothConnectionRepository(
     bluetoothManager: BluetoothManager,
     private val context: Context,
 ) : BluetoothConnectionRepository {
 
+    @Volatile private var isInitialized = false
+    @Volatile private var pendingConnection: BluetoothConnection? = null
+
     private val btAdapter = bluetoothManager.adapter
+    private val repositoryScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     private val _state = MutableStateFlow<BluetoothConnectionState>(BluetoothConnectionState.Disconnected)
     override val connectionState: StateFlow<BluetoothConnectionState> = _state.asStateFlow()
+
+    /**
+     * Centralized cleanup method to wipe states and prevent "Zombie Connection" states.
+     * Can be safely called from any thread or callback lifecycle stage.
+     */
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    private fun resetConnectionState(gatt: BluetoothGatt? = null) {
+        isInitialized = false
+        pendingConnection = null
+        _state.value = BluetoothConnectionState.Disconnected
+
+        try {
+            gatt?.close()
+        } catch (e: Exception) {
+            Logger.e(e) { "Error closing GATT client" }
+        }
+    }
 
     private val gattCallback = object : BluetoothGattCallback() {
         @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
@@ -40,8 +67,7 @@ class AndroidBluetoothConnectionRepository(
 
             when (newState) {
                 BluetoothProfile.STATE_DISCONNECTED -> {
-                    _state.value = BluetoothConnectionState.Disconnected
-                    gatt?.close()
+                    resetConnectionState(gatt)
                 }
 
                 BluetoothProfile.STATE_CONNECTING -> {
@@ -49,15 +75,10 @@ class AndroidBluetoothConnectionRepository(
                 }
 
                 BluetoothProfile.STATE_CONNECTED -> {
-                    when {
-                        gatt != null -> {
-                            gatt.discoverServices()
-                        }
-
-                        else -> {
-                            _state.value =
-                                BluetoothConnectionState.Disconnected
-                        }
+                    if (gatt != null) {
+                        gatt.discoverServices()
+                    } else {
+                        resetConnectionState()
                     }
                 }
 
@@ -71,26 +92,25 @@ class AndroidBluetoothConnectionRepository(
         override fun onServicesDiscovered(gatt: BluetoothGatt?, status: Int) {
             super.onServicesDiscovered(gatt, status)
             if (status != BluetoothGatt.GATT_SUCCESS || gatt == null) {
-                gatt?.disconnect()
+                resetConnectionState(gatt)
                 return
             }
 
-            val targetService = gatt.getService(BluetoothConnectionRepository.SERVICE_UUID.toJavaUuid())
-            if (targetService == null) {
-                gatt.disconnect()
+            val targetService = gatt.getService(BluetoothConnectionRepository.SERVICE_UUID.toJavaUuid()) ?: run {
+                resetConnectionState(gatt)
                 return
             }
 
             val writeChar = targetService.getCharacteristic(WRITE_CHARACTERISTIC_UUID.toJavaUuid())
             val readChar = targetService.getCharacteristic(READ_CHARACTERISTIC_UUID.toJavaUuid())
+
             if (writeChar == null || readChar == null) {
-                gatt.disconnect()
+                resetConnectionState(gatt)
                 return
             }
 
-            val desc = readChar.getDescriptor(CCCD_CHARACTERISTIC_UUID.toJavaUuid())
-            if (desc == null) {
-                gatt.disconnect()
+            val desc = readChar.getDescriptor(CCCD_CHARACTERISTIC_UUID.toJavaUuid()) ?: run {
+                resetConnectionState(gatt)
                 return
             }
 
@@ -105,11 +125,9 @@ class AndroidBluetoothConnectionRepository(
                 gatt.writeDescriptor(desc)
             }
 
-            _state.value = BluetoothConnectionState.Connected(
-                AndroidBluetoothConnection(
-                    gatt = gatt,
-                    writeCharacteristic = writeChar
-                )
+            pendingConnection = AndroidBluetoothConnection(
+                gatt = gatt,
+                writeCharacteristic = writeChar
             )
         }
 
@@ -123,14 +141,46 @@ class AndroidBluetoothConnectionRepository(
                 getActiveConnection()?.connection?.notifyResponse(value)
             }
         }
+
+        @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        override fun onDescriptorWrite(
+            gatt: BluetoothGatt?,
+            descriptor: BluetoothGattDescriptor?,
+            status: Int
+        ) {
+            super.onDescriptorWrite(gatt, descriptor, status)
+
+            if (status != BluetoothGatt.GATT_SUCCESS || gatt == null) {
+                resetConnectionState(gatt)
+                return
+            }
+
+            if (!isInitialized) {
+                val connectionToInit = pendingConnection
+                if (connectionToInit != null) {
+                    repositoryScope.launch {
+                        val echoPayload = byteArrayOf(0x03, 0x01, 0x00)
+                        connectionToInit.send(echoPayload)
+                            .onSuccess {
+                                isInitialized = true
+                                pendingConnection = null
+                                _state.value = BluetoothConnectionState.Connected(connectionToInit)
+                            }
+                            .onFailure {
+                                resetConnectionState(gatt)
+                            }
+                    }
+                }
+            }
+        }
     }
 
     private fun getActiveConnection(): BluetoothConnectionState.Connected? {
-        val res = _state.value as? BluetoothConnectionState.Connected
-        if (res == null) {
-            Log.w(TAG, "I CANT FIND THE CONNECTION!")
+        val currentPending = pendingConnection
+        if (!isInitialized && currentPending != null) {
+            return BluetoothConnectionState.Connected(currentPending)
         }
-        return res
+        return _state.value as? BluetoothConnectionState.Connected
     }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
@@ -146,7 +196,14 @@ class AndroidBluetoothConnectionRepository(
         }
     }
 
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     override fun disconnect() {
-        getActiveConnection()?.connection?.disconnect()
+        val activeConn = getActiveConnection()?.connection
+        if (activeConn != null) {
+            activeConn.disconnect()
+        } else {
+            // Fallback: forcefully reset everything locally if active connection isn't visible
+            resetConnectionState()
+        }
     }
 }

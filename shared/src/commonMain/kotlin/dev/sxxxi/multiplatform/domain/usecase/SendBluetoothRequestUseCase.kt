@@ -1,5 +1,6 @@
 package dev.sxxxi.multiplatform.domain.usecase
 
+import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
@@ -24,6 +25,7 @@ class SendBluetoothRequestUseCase(
 
     private fun getConnection(): BluetoothConnection {
         val state = connectionRepository.connectionState.value
+        Logger.d { state.toString() }
         if (state !is BluetoothConnectionState.Connected) {
             throw IllegalStateException("Must be connected to a device before writing")
         }
