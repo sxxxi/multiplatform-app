@@ -54,5 +54,17 @@ data class BluetoothRequest(
                 )
             )
         }
+
+        fun fromData(vararg data: Int): BluetoothRequest {
+            return BluetoothRequest(
+                header = Header(
+                    code = 0x03,
+                    dataSize = data.size
+                ),
+                body = Body(
+                    data = data
+                )
+            )
+        }
     }
 }

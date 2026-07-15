@@ -54,6 +54,14 @@ data class BluetoothResponse(
         }
     }
 
+    fun toAsciiString(): String {
+        return body.data.decodeToString()
+    }
+
+    fun toHexString(): String {
+        return body.data.toHexString(HexFormat.UpperCase)
+    }
+
     companion object {
         fun from(buf: ByteArray): BluetoothResponse {
             if (buf.size < 2) return BluetoothResponse()

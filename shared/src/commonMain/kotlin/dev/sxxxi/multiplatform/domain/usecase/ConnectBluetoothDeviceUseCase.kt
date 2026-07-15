@@ -25,7 +25,36 @@ class ConnectBluetoothDeviceUseCase(
 
         // Here's where we initialize SNTDB crap
 
-        val echo = BluetoothRequest.from(byteArrayOf(0x03, 0x01, 0x00))
-        Logger.d { sendBluetoothRequest(echo).getOrNull()?.body?.data?.toHexString() ?: "HMM" }
+        val requestDeviceName = BluetoothRequest.fromData(0xF0 , 0xEF, 0xEE, 0xED, 0xEC, 0xE4,
+            0xE3, 0xE2, 0xE1, 0xE0)
+        val requestCheckCode = BluetoothRequest.fromData(0xFE, 0xFF)
+        val requestShi = BluetoothRequest.fromData(0xEB, 0xEA, 0xE9)
+        val requestModelName = BluetoothRequest.fromData(0xF9, 0xF8, 0xF7, 0xF6, 0xF5, 0xF4, 0xF3, 0xF2)
+
+        val deviceName = sendBluetoothRequest(requestDeviceName)
+            .map { it.toAsciiString() }
+            .getOrNull()
+        val checkCode = sendBluetoothRequest(requestCheckCode)
+            .map { it.toHexString() }
+            .getOrNull()
+        val engineSerial = sendBluetoothRequest(requestShi)
+            .map { it.toHexString() }
+            .getOrNull()
+        val modelName = sendBluetoothRequest(requestModelName)
+            .map { it.toHexString() }
+            .getOrNull()
+
+        /*
+        PROC_DIAG_MODE_START
+        PROC_GET_PRODUCTNUMBER
+        PROC_GET_CHECKCODE
+        PROC_GET_ENGINE_SERIAL
+		PROC_LOGGING_RESTART_INIT
+         */
+
+        Logger.d { deviceName ?: "HMM" }
+        Logger.d { checkCode?: "HMM" }
+        Logger.d { engineSerial ?: "HMM" }
+        Logger.d { modelName?: "HMM" }
     }
 }
