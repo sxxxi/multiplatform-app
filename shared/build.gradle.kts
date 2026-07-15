@@ -55,24 +55,25 @@ kotlin {
 
             // Koin
             api(project.dependencies.platform(libs.koin.bom))
-            api(libs.koin.core)
-            api(libs.koin.compose)
-            api(libs.koin.compose.viewmodel)
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose.viewmodel)
 
+            // Navigation
             implementation(libs.jetbrains.navigation3.ui)
 
             // Serialization
-            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.kotlinx.serialization.core)
 
             // Logging
             implementation(libs.kermit)
 
+            // File IO
+            implementation(libs.kotlinx.io)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
 
             // Koin
-            implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.test)
         }
     }
