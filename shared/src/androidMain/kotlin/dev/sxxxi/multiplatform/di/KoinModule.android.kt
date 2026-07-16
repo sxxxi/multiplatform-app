@@ -4,6 +4,8 @@ import android.bluetooth.BluetoothManager
 import android.content.Context
 import dev.sxxxi.multiplatform.bluetooth.AndroidBluetoothConnectionRepository
 import dev.sxxxi.multiplatform.bluetooth.AndroidBluetoothScanRepository
+import dev.sxxxi.multiplatform.local.AndroidDatabaseDriverFactory
+import dev.sxxxi.multiplatform.data.local.DatabaseDriverFactory
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothScanRepository
 import kotlinx.coroutines.CoroutineScope
@@ -14,6 +16,10 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
+val sqlDelightModule = module {
+    singleOf(::AndroidDatabaseDriverFactory) bind DatabaseDriverFactory::class
+}
+
 actual fun platformModule(): Module = module {
     single {
         val context: Context = get()
@@ -22,6 +28,10 @@ actual fun platformModule(): Module = module {
     single<CoroutineScope>(named("main")) {
         CoroutineScope(Dispatchers.Main.immediate)
     }
+
+    includes(
+        sqlDelightModule
+    )
 }
 
 actual fun bluetoothModule() = module {

@@ -3,9 +3,9 @@ package dev.sxxxi.multiplatform.ui.widget
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothRequest
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothResponse
+import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothScanRepository
 import dev.sxxxi.multiplatform.domain.usecase.SendBluetoothRequestUseCase
 import kotlinx.coroutines.flow.Flow

@@ -7,6 +7,15 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.koin.compiler)
     alias(libs.plugins.kotlinx.serialization)
+    alias(libs.plugins.sqldelight)
+}
+
+sqldelight {
+    databases {
+        create("AppDatabase") {
+            packageName.set("dev.sxxxi.multiplatform.db")
+        }
+    }
 }
 
 kotlin {
@@ -42,6 +51,9 @@ kotlin {
 
             // Koin
             api(libs.koin.android)
+
+            // SQLDelight
+            implementation(libs.sqldelight.android.driver)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -69,6 +81,13 @@ kotlin {
 
             // File IO
             implementation(libs.kotlinx.io)
+
+            // SQLDelight
+            implementation(libs.sqldelight.coroutines)
+
+        }
+        iosMain.dependencies {
+            implementation(libs.sqldelight.native.driver)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

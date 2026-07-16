@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.sxxxi.multiplatform.ui.diagnosisrecord.cardShape
 
 private val rowPaddingValues = PaddingValues(
     horizontal = 16.dp, vertical = 4.dp

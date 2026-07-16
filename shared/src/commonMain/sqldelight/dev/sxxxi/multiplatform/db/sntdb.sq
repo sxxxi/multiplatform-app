@@ -1,0 +1,174 @@
+-- 201.sntdb: フォーマット        (OK: displayFormat)
+-- 301.sntdb: アイテム名          (OK: engineParam::id -> strings.xml)
+-- 401.sntdb: マップ
+-- 501.sntdb: 故障履歴メッセージ
+-- 601.sntdb: パターン
+-- 701.sntdb: スウィッチ
+-- 801.sntdb: 単位               (OK: dataUnit)
+
+CREATE TABLE sysData (
+    check_code INTEGER PRIMARY KEY NOT NULL
+);
+
+CREATE TABLE engineParam (
+    engine_param_id INTEGER PRIMARY KEY NOT NULL,
+    page INTEGER NOT NULL DEFAULT 0,
+    op_code_1 INTEGER DEFAULT 00,
+    op_code_2 INTEGER DEFAULT 00,
+    op_code_3 INTEGER DEFAULT 00,
+    op_code_4 INTEGER DEFAULT 00,
+    unit_id INTEGER NOT NULL,
+    format_id INTEGER NOT NULL,
+    conversion_mode INTEGER CHECK (conversion_mode IN (1, 2, 16, 4, 128)) NOT NULL,
+    FOREIGN KEY (format_id) REFERENCES displayFormat(display_format_id),
+    FOREIGN KEY (unit_id) REFERENCES dataUnit(data_unit_id)
+);
+
+-- 201.sntdb: フォーマット
+CREATE TABLE displayFormat (
+    display_format_id INTEGER PRIMARY KEY NOT NULL,
+    display_format_value TEXT NOT NULL
+);
+
+-- 801.sntdb: 単位
+CREATE TABLE dataUnit (
+    data_unit_id INTEGER PRIMARY KEY NOT NULL,
+    data_unit_value TEXT NOT NULL
+);
+
+
+-- Relationship tables --
+CREATE TABLE sysDataEngineParams(
+    id INTEGER PRIMARY KEY,
+    sys_data_id INTEGER NOT NULL,
+    engine_param_id INTEGER NOT NULL,
+    FOREIGN KEY (sys_data_id) REFERENCES sysData (check_code),
+    FOREIGN KEY (engine_param_id) REFERENCES engineParam (engine_param_id)
+);
+
+init {
+    INSERT OR REPLACE INTO displayFormat(display_format_id, display_format_value)
+    VALUES
+        (0, '%2.0f'),
+        (1, '%3.0f'),
+        (2, '%4.0f'),
+        (3, '%5.1f'),
+        (4, '%5.2f'),
+        (5, '%5.3f'),
+        (6, '%5.4f'),
+        (7, '%4.1f'),
+        (8, '%4.2f'),
+        (9, '%6.1f'),
+        (10, '%6.2f'),
+        (11, '%1.0f'),
+        (12, '%6.3f'),
+        (13, '%3.1f'),
+        (14, '%3.2f'),
+        (15, '%4.3f'),
+        (16, '%5.0f');
+
+
+    INSERT OR REPLACE INTO dataUnit (data_unit_id, data_unit_value)
+    VALUES
+        (0, '**********'),
+        (1, '        '),
+        (2, 'r/min'),
+        (3, 'MPa'),
+        (4, 'hPa'),
+        (5, 'deg'),
+        (6, 'V'),
+        (7, 'ms'),
+        (8, '°C'),
+        (9, '°F'),
+        (10, 'h'),
+        (11, 'Min'),
+        (12, 'inHg'),
+        (13, 'psi'),
+        (14, '%'),
+        (15, '0:OFF 1:ON'),
+        (16, 'hPa'),
+        (17, 'kPa'),
+        (18, 'sec'),
+        (19, 'times'),
+        (20, 'step'),
+        (21, 'km/h'),
+        (22, 'mph'),
+        (23, 'l/h'),
+        (24, 'Gal/h'),
+        (25, 'gph'),
+        (26, 'h'),
+        (27, 'ft'),
+        (28, 'A'),
+        (29, 'A'),
+        (30, 'm/sec'),
+        (31, 'rad'),
+        (32, 'rad/sec'),
+        (65535, '""');
+
+
+    -- Engine Parameter Definitions
+    INSERT OR REPLACE INTO engineParam(
+        engine_param_id,
+        op_code_1,
+        op_code_2,
+        op_code_3,
+        op_code_4,
+        conversion_mode,
+        unit_id,
+        format_id
+    ) VALUES
+    (
+    40,
+        0,
+        0,
+        2,
+        3,
+        1,
+        17,
+        14
+    ),
+    (
+    41,
+        0,
+        0,
+        2,
+        3,
+        1,
+        12,
+        14
+    );
+
+
+    -- Define SCC
+    INSERT OR REPLACE INTO sysData (
+        check_code
+    ) VALUES (
+        49
+    );
+
+    -- SCC to EngineParam association
+    INSERT OR REPLACE INTO sysDataEngineParams(sys_data_id, engine_param_id)
+    VALUES
+        (49, 40),
+        (49, 41);
+}
+
+getEngineParamsByCheckCode {
+    SELECT
+        engineParam.engine_param_id AS id,
+        engineParam.page AS page,
+        engineParam.conversion_mode AS conversionMode,
+        engineParam.op_code_1 AS opCode1,
+        engineParam.op_code_2 AS opCode2,
+        engineParam.op_code_3 AS opCode3,
+        engineParam.op_code_4 AS opCode4,
+        dataUnit.data_unit_id AS dataUnitId,
+        dataUnit.data_unit_value AS dataUnitValue,
+        displayFormat.display_format_id AS displayFormatId,
+        displayFormat.display_format_value AS displayFormatValue
+    FROM engineParam
+    LEFT JOIN sysDataEngineParams ON engineParam.engine_param_id = sysDataEngineParams.engine_param_id
+    INNER JOIN dataUnit ON engineParam.unit_id = dataUnit.data_unit_id
+    INNER JOIN displayFormat ON engineParam.format_id = displayFormat.display_format_id
+    WHERE sysDataEngineParams.sys_data_id = ?;
+}

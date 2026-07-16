@@ -3,6 +3,7 @@ package dev.sxxxi.multiplatform.ui.navigation
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordItem
 import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordScreen
 import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordUiState
@@ -12,7 +13,7 @@ import dev.sxxxi.multiplatform.ui.enginemonitor.EngineMonitorViewModel
 import dev.sxxxi.multiplatform.ui.mainmenu.MainMenuScreen
 import org.koin.compose.viewmodel.koinViewModel
 
-fun EntryProviderScope<Screen>.mainMenu(navigate: (Screen) -> Unit) {
+fun EntryProviderScope<NavKey>.mainMenu(navigate: (Screen) -> Unit) {
     entry<MainMenu> {
         MainMenuScreen(
             onNavigateEngineMonitor = { navigate(EngineMonitor) },
@@ -21,7 +22,7 @@ fun EntryProviderScope<Screen>.mainMenu(navigate: (Screen) -> Unit) {
     }
 }
 
-fun EntryProviderScope<Screen>.engineMonitor() {
+fun EntryProviderScope<NavKey>.engineMonitor() {
     entry<EngineMonitor> {
         val engineMonitorViewModel: EngineMonitorViewModel = koinViewModel()
         val uiState by engineMonitorViewModel.engineMonitorUiState.collectAsStateWithLifecycle()
@@ -29,7 +30,7 @@ fun EntryProviderScope<Screen>.engineMonitor() {
     }
 }
 
-fun EntryProviderScope<Screen>.diagnosisRecord() {
+fun EntryProviderScope<NavKey>.diagnosisRecord() {
     entry<DiagnosisRecord> {
         val uiState = DiagnosisRecordUiState(
             serialNumber = "6S1-8591A-53",

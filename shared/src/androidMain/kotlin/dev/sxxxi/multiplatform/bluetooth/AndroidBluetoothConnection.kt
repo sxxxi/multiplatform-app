@@ -61,7 +61,13 @@ class AndroidBluetoothConnection(
                 writeContinuation = null
             }
             writeContinuation = continuation
-            Log.d(TAG, "Writing to the device")
+            val hexFormat = HexFormat {
+                upperCase = true
+                bytes {
+                    byteSeparator = " " // Set your delimiter here
+                }
+            }
+            Log.d(TAG, "Write: [ ${buf.toHexString(hexFormat)} ]")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 gatt.writeCharacteristic(
                     writeCharacteristic,

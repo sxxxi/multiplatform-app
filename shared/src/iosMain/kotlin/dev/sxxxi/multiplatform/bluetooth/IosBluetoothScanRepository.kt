@@ -3,13 +3,28 @@ package dev.sxxxi.multiplatform.bluetooth
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BleDevice
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothScanRepository
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothScanRepository.Companion.TAG
-import platform.CoreBluetooth.*
-import platform.darwin.NSObject
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
-import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
+import platform.CoreBluetooth.CBCentralManager
+import platform.CoreBluetooth.CBCentralManagerDelegateProtocol
+import platform.CoreBluetooth.CBCentralManagerStatePoweredOff
+import platform.CoreBluetooth.CBCentralManagerStatePoweredOn
+import platform.CoreBluetooth.CBCentralManagerStateUnauthorized
+import platform.CoreBluetooth.CBPeripheral
 import platform.Foundation.NSLog
+import platform.darwin.NSObject
+import kotlin.time.Duration.Companion.milliseconds
 
 class IosBluetoothScanRepository(
     private val scannerScope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())

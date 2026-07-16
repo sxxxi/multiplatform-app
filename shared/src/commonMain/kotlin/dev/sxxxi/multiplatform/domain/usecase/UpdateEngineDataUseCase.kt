@@ -3,14 +3,14 @@ package dev.sxxxi.multiplatform.domain.usecase
 import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothRequest
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothResponse
-import dev.sxxxi.multiplatform.domain.model.sntdb.EngineData
+import dev.sxxxi.multiplatform.domain.model.sntdb.EngineParam
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 class UpdateEngineDataUseCase(
     private val sendBluetoothRequestUseCase: SendBluetoothRequestUseCase,
 ) {
-    operator fun invoke(engineData: List<EngineData>): Flow<List<EngineData>> {
+    operator fun invoke(engineData: List<EngineParam>): Flow<List<EngineParam>> {
         return flow {
             val request = buildRequest(engineData)
             val response = sendBluetoothRequestUseCase(request).getOrNull()
@@ -25,11 +25,11 @@ class UpdateEngineDataUseCase(
         }
     }
 
-    private fun buildRequest(engineDataCollection: List<EngineData>): BluetoothRequest {
-        val totalOpCodeSize = engineDataCollection.sumOf { it.opCode.size }
-        val data = IntArray(1 + totalOpCodeSize)
+    private fun buildRequest(engineDataCollection: List<EngineParam>): BluetoothRequest {
+        val totalOpCodeSize = engineDataCollection.sumOf { 4 }
+        val data = ByteArray(1 + totalOpCodeSize)
 
-        data[0] = 0xAF
+        data[0] = 0xAF.toByte()
 
         var targetIndex = 1
         for (engineData in engineDataCollection) {
@@ -49,9 +49,9 @@ class UpdateEngineDataUseCase(
     }
 
     fun updateEngineDataCollection(
-        engineDataCollection: List<EngineData>,
+        engineDataCollection: List<EngineParam>,
         response: BluetoothResponse,
-    ): List<EngineData> {
+    ): List<EngineParam> {
         val qEcho = ArrayDeque(response.body.echo.asList())
         val qData = ArrayDeque(response.body.data.asList())
 
@@ -67,7 +67,7 @@ class UpdateEngineDataUseCase(
         return engineDataCollection.map { engineData ->
             val opCode = engineData.opCode
             val size = opCode.size
-            val echoOpCode = IntArray(size) { qEcho.removeFirst().toInt() }
+            val echoOpCode = ByteArray(size) { qEcho.removeFirst() }
 
             if (!echoOpCode.contentEquals(opCode)) {
                 val s = "Bluetooth response not in order [${response.body.echo.contentToString()}, ${response.body.data.contentToString()}, ${opCode.contentToString()}, ${echoOpCode.contentToString()}]"
@@ -83,7 +83,7 @@ class UpdateEngineDataUseCase(
                 parsedValue = (parsedValue shl 8) or (b.toInt() and 0xFF)
             }
 
-            engineData.copy(rawValue = parsedValue)
+            engineData.copy(rawValue = parsedValue.toLong())
         }
     }
 }

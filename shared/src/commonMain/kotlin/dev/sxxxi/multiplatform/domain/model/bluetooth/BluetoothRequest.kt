@@ -11,7 +11,7 @@ data class BluetoothRequest(
     )
 
     data class Body(
-        val data: IntArray
+        val data: ByteArray
     ) {
 
         override fun hashCode(): Int {
@@ -33,24 +33,25 @@ data class BluetoothRequest(
     fun toByteArray(): ByteArray {
         val code = header.code
         val size = header.dataSize
-        val raw = intArrayOf(code, size) + body.data
-        return raw.map { it.toByte() }.toByteArray()
+        val raw = byteArrayOf(code.toByte(), size.toByte()) + body.data
+        return raw.map { it }.toByteArray()
     }
 
     companion object {
         fun from(buf: ByteArray): BluetoothRequest {
-            val ints = buf.map { b -> b.toInt() }
-            if (buf.size < 3 || ints[1] != buf.size - 2) {
+            val code = buf[0].toInt()
+            val size = buf[1].toInt()
+            if (buf.size < 3 || size != buf.size - 2) {
                 throw IllegalStateException("Verify your request packet")
             }
 
             return BluetoothRequest(
                 Header(
-                    code = ints[0],
-                    dataSize = ints[1],
+                    code = code,
+                    dataSize = size,
                 ),
                 Body(
-                    data = ints.slice(2..<ints.size).toIntArray()
+                    data = buf.slice(2..<buf.size).toByteArray()
                 )
             )
         }
@@ -62,7 +63,7 @@ data class BluetoothRequest(
                     dataSize = data.size
                 ),
                 body = Body(
-                    data = data
+                    data = data.map { it.toByte() }.toTypedArray().toByteArray()
                 )
             )
         }

@@ -3,7 +3,10 @@ package dev.sxxxi.multiplatform.domain.usecase
 import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothRequest
+import dev.sxxxi.multiplatform.domain.model.sntdb.SysData
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
+import dev.sxxxi.multiplatform.domain.repository.sntdb.ECURepository
+import dev.sxxxi.multiplatform.domain.repository.sntdb.ECUTemplateRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
@@ -11,6 +14,8 @@ import kotlin.time.Duration.Companion.seconds
 class ConnectBluetoothDeviceUseCase(
     private val sendBluetoothRequest: SendBluetoothRequestUseCase,
     private val bluetoothConnectionRepository: BluetoothConnectionRepository,
+    private val ecuRepository: ECURepository,
+    private val ecuTemplateRepository: ECUTemplateRepository
 ) {
     suspend operator fun invoke(deviceId: String) {
         bluetoothConnectionRepository.connect(deviceId)
@@ -35,7 +40,7 @@ class ConnectBluetoothDeviceUseCase(
             .map { it.toAsciiString() }
             .getOrNull()
         val checkCode = sendBluetoothRequest(requestCheckCode)
-            .map { it.toHexString() }
+            .map { it.toIntBigEndian() }
             .getOrNull()
         val engineSerial = sendBluetoothRequest(requestShi)
             .map { it.toHexString() }
@@ -43,6 +48,11 @@ class ConnectBluetoothDeviceUseCase(
         val modelName = sendBluetoothRequest(requestModelName)
             .map { it.toHexString() }
             .getOrNull()
+
+        checkCode?.let { cc ->
+            val sysData = SysData(checkCode = cc)
+            ecuRepository.updateSysData(sysData)
+        }
 
         /*
         PROC_DIAG_MODE_START
@@ -53,7 +63,6 @@ class ConnectBluetoothDeviceUseCase(
          */
 
         Logger.d { deviceName ?: "HMM" }
-        Logger.d { checkCode?: "HMM" }
         Logger.d { engineSerial ?: "HMM" }
         Logger.d { modelName?: "HMM" }
     }

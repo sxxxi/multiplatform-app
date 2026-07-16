@@ -13,11 +13,6 @@ import androidx.compose.ui.unit.dp
 import multiplatform.shared.generated.resources.Res
 import multiplatform.shared.generated.resources.mainmenu_btn_diag_record
 import multiplatform.shared.generated.resources.mainmenu_btn_engine_monitor
-import multiplatform.shared.generated.resources.mainmenu_btn_oil_change_record
-import multiplatform.shared.generated.resources.mainmenu_btn_rc_reset
-import multiplatform.shared.generated.resources.mainmenu_btn_saved_files
-import multiplatform.shared.generated.resources.mainmenu_btn_settings
-import multiplatform.shared.generated.resources.mainmenu_btn_tachometer
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

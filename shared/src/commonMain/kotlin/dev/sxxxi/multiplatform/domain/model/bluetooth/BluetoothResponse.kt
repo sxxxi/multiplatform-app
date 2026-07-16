@@ -74,5 +74,20 @@ data class BluetoothResponse(
                 body = Body.from(buf, offset = 2, expectedSize = bodySize)
             )
         }
+
+    }
+
+    fun toIntBigEndian(): Int {
+        val bytes: ByteArray = body.data
+        var result = 0
+        val length = bytes.size.coerceAtMost(4)
+
+        for (i in 0 until length) {
+            val byteValue = bytes[i].toInt() and 0xFF
+            val shiftAmount = (length - 1 - i) * 8
+            result = result or (byteValue shl shiftAmount)
+        }
+
+        return result
     }
 }
