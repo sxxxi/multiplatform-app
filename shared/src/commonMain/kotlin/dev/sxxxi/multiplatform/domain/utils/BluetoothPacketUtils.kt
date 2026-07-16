@@ -38,10 +38,10 @@ object BluetoothPacketUtils {
             return engineDataCollection
         }
 
-        val resOpCode = qEcho.removeFirst().toInt()
-        val resOpResult = qData.removeFirst().toInt()
-
         if (prefix.isNotEmpty()) {
+            val resOpCode = qEcho.removeFirst().toInt()
+            val resOpResult = qData.removeFirst().toInt()
+
             if (resOpCode != -81 || resOpResult != 0) {
                 Logger.e(tag = "DEBUG") { "BAD REQUEST [${resOpCode.toHexString()}, ${resOpResult.toHexString()}]" }
                 return engineDataCollection
@@ -60,7 +60,7 @@ object BluetoothPacketUtils {
             val echoOpCode = ByteArray(size) { qEcho.removeFirst() }
 
             if (!echoOpCode.contentEquals(opCode)) {
-                val s = "Bluetooth response not in order [${response.body.echo.contentToString()}, ${response.body.data.contentToString()}, ${opCode.contentToString()}, ${echoOpCode.contentToString()}]"
+                val s = "Bluetooth response not in order [${response.body.echo.joinToString(", ") { it.toHexString() }}], [${response.body.data.joinToString(", ") { it.toHexString() }}], [ ${opCode.toHexString()}, ${echoOpCode.toHexString()} ]"
                 Logger.d(tag = "DEBUG") { s }
                 return engineDataCollection
             }
