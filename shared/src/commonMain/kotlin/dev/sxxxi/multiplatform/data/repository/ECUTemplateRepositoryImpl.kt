@@ -12,9 +12,11 @@ class ECUTemplateRepositoryImpl(driverFactory: DatabaseDriverFactory) : ECUTempl
     private val database: AppDatabase = AppDatabase.Companion(driverFactory.createDriver())
     private val dbQuery = database.sntdbQueries
 
+    /*
     init {
         dbQuery.init()
     }
+     */
 
     override fun getEngineParamsByCheckCode(checkCode: Int): List<EngineParam> {
         return dbQuery.getEngineParamsByCheckCode(checkCode.toLong())
@@ -25,12 +27,7 @@ class ECUTemplateRepositoryImpl(driverFactory: DatabaseDriverFactory) : ECUTempl
                 EngineParam(
                     id = key.toInt(),
                     page = row.page.toInt(),
-                    opCode = byteArrayOf(
-                        row.opCode1?.toByte() ?: 0,
-                        row.opCode2?.toByte() ?: 0,
-                        row.opCode3?.toByte() ?: 0,
-                        row.opCode4?.toByte() ?: 0,
-                    ),
+                    opCode = row.opCode,
                     conversionMode = ConversionMode.entries
                         .find {
                             it.value.toLong() == row.conversionMode

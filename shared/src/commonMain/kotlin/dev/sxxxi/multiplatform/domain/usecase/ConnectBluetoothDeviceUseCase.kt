@@ -50,7 +50,10 @@ class ConnectBluetoothDeviceUseCase(
             .getOrNull()
 
         checkCode?.let { cc ->
-            val sysData = SysData(checkCode = cc)
+            val sysData = SysData(
+                checkCode = cc,
+                productNumber = deviceName ?: ""
+            )
             ecuRepository.updateSysData(sysData)
         }
 
