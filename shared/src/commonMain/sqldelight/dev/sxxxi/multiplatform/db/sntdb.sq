@@ -45,6 +45,17 @@ CREATE TABLE IF NOT EXISTS sysDataEngineParams(
     FOREIGN KEY (engine_param_id) REFERENCES engineParam (engine_param_id)
 );
 
+CREATE TABLE IF NOT EXISTS engineOperatingHours(
+    id INTEGER PRIMARY KEY,
+    rpm_min INTEGER NOT NULL,
+    rpm_max INTEGER NOT NULL,
+    op_code BLOB NOT NULL,
+    unit_id INTEGER NOT NULL,
+    format_id INTEGER NOT NULL,
+    -- + Conversion Formula
+    FOREIGN KEY (unit_id) REFERENCES dataUnit(id)
+);
+
 getEngineParamsByCheckCode {
     SELECT
         engineParam.engine_param_id AS id,
@@ -60,4 +71,18 @@ getEngineParamsByCheckCode {
     INNER JOIN dataUnit ON engineParam.unit_id = dataUnit.id
     INNER JOIN displayFormat ON engineParam.format_id = displayFormat.id
     WHERE sysDataEngineParams.sys_data_id = ?;
+}
+
+getAllEngineOperatingHours {
+    SELECT
+        opHours.id,
+        opHours.rpm_min,
+        opHours.rpm_max,
+        opHours.op_code,
+        opHours.unit_id,
+        opHours.format_id,
+        dataUnit.id AS dataUnitId,
+        dataUnit.unit AS dataUnitValue
+    FROM engineOperatingHours AS opHours
+    LEFT JOIN dataUnit ON opHours.unit_id = dataUnit.id;
 }

@@ -27,6 +27,16 @@ CREATE TABLE IF NOT EXISTS dataUnit (
     unit TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS engineOperatingHours(
+    id INTEGER PRIMARY KEY,
+    rpm_min INTEGER NOT NULL,
+    rpm_max INTEGER NOT NULL,
+    op_code BLOB NOT NULL,
+    unit_id INTEGER NOT NULL,
+    format_id INTEGER NOT NULL,
+    -- + Conversion Formula
+    FOREIGN KEY (unit_id) REFERENCES dataUnit(id)
+);
 
 -- Relationship tables --
 CREATE TABLE IF NOT EXISTS sysDataEngineParams(
@@ -131,3 +141,92 @@ INSERT INTO sysDataEngineParams(sys_data_id, engine_param_id)
 VALUES
     (49, 40),
     (49, 41);
+
+INSERT INTO engineOperatingHours(
+    id,
+    rpm_min,
+    rpm_max,
+    op_code,
+    unit_id,
+    format_id
+) VALUES
+(
+    53249,
+    0,
+    1000,
+    X'9091',
+    10,
+    11
+),
+(
+    53250,
+    1000,
+    2000,
+    X'9293',
+    10,
+    11
+),
+(
+    53251,
+    2000,
+    3000,
+    X'9495',
+    10,
+    11
+),
+(
+    53252,
+    3000,
+    4000,
+    X'9697',
+    10,
+    11
+),
+(
+    53253,
+    4000,
+    5000,
+    X'9899',
+    10,
+    11
+),
+(
+    53254,
+    5000,
+    6000,
+    X'9a9b',
+    10,
+    11
+),
+(
+    53255,
+    6000,
+    7000,
+    X'9c9d',
+    10,
+    11
+),
+(
+    53256,
+    0,
+    7000,
+    X'b0b1',
+    10,
+    11
+),
+(
+    53257,
+    0,
+    7000,
+    X'b2b3',
+    10,
+    11
+),
+(
+    53258,
+    0,
+    7000,
+    X'b4b5',
+    10,
+    11
+);
