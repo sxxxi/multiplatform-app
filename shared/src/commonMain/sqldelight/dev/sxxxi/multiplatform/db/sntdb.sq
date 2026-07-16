@@ -10,6 +10,7 @@ CREATE TABLE sysData (
     check_code INTEGER PRIMARY KEY NOT NULL
 );
 
+-- (opCode1: MSB) ----- (opCode4: LSB)
 CREATE TABLE engineParam (
     engine_param_id INTEGER PRIMARY KEY NOT NULL,
     page INTEGER NOT NULL DEFAULT 0,
@@ -106,7 +107,6 @@ init {
         (65535, '""');
 
 
-    -- Engine Parameter Definitions
     INSERT OR REPLACE INTO engineParam(
         engine_param_id,
         op_code_1,
@@ -138,15 +138,12 @@ init {
         14
     );
 
-
-    -- Define SCC
     INSERT OR REPLACE INTO sysData (
         check_code
     ) VALUES (
         49
     );
 
-    -- SCC to EngineParam association
     INSERT OR REPLACE INTO sysDataEngineParams(sys_data_id, engine_param_id)
     VALUES
         (49, 40),
