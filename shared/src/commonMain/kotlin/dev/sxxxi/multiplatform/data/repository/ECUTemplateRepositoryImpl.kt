@@ -5,6 +5,7 @@ import dev.sxxxi.multiplatform.db.AppDatabase
 import dev.sxxxi.multiplatform.domain.model.sntdb.ConversionMode
 import dev.sxxxi.multiplatform.domain.model.sntdb.DataUnit
 import dev.sxxxi.multiplatform.domain.model.sntdb.DisplayFormat
+import dev.sxxxi.multiplatform.domain.model.sntdb.EngineOperatingHours
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineParam
 import dev.sxxxi.multiplatform.domain.repository.sntdb.ECUTemplateRepository
 
@@ -37,6 +38,26 @@ class ECUTemplateRepositoryImpl(driverFactory: DatabaseDriverFactory) : ECUTempl
                         value = row.dataUnitValue
                     ),
                     format = DisplayFormat(
+                        id = row.displayFormatId.toInt(),
+                        value = row.displayFormatValue
+                    )
+                )
+            }
+    }
+
+    override fun getAllEngineOperatingHours(): List<EngineOperatingHours> {
+        return dbQuery.getAllEngineOperatingHours().executeAsList()
+            .map { row ->
+                EngineOperatingHours(
+                    id = row.id.toInt(),
+                    minRpm = row.minRpm.toInt(),
+                    maxRpm = row.maxRpm.toInt(),
+                    opCode = row.opCode,
+                    dataUnit = DataUnit(
+                        id = row.dataUnitId.toInt(),
+                        value = row.dataUnitValue
+                    ),
+                    displayFormat = DisplayFormat(
                         id = row.displayFormatId.toInt(),
                         value = row.displayFormatValue
                     )

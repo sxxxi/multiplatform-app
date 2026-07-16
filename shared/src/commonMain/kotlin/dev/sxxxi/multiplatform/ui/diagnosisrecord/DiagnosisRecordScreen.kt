@@ -19,11 +19,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.touchlab.kermit.Logger
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
+import kotlinx.coroutines.delay
+import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Duration.Companion.seconds
 
 private val rowPaddingValues = PaddingValues(
     horizontal = 16.dp, vertical = 4.dp
@@ -34,7 +42,21 @@ private val cardShape = ShapeDefaults.Small
 @Composable
 fun DiagnosisRecordScreen(
     uiState: DiagnosisRecordUiState,
+    viewModel: DiagnosisRecordViewModel = koinViewModel(),
 ) {
+    val connectionState by viewModel.bluetoothConnectionState.collectAsStateWithLifecycle()
+    LaunchedEffect(connectionState) {
+        if (connectionState is BluetoothConnectionState.Connected) {
+            Logger.i(tag = "UI") { "Starting Polling" }
+            while (true) {
+                viewModel.updateParams()
+                delay(1.seconds)
+            }
+        } else {
+            Logger.i(tag = "UI") { "Stopping Polling" }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()

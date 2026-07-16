@@ -5,9 +5,11 @@ import dev.sxxxi.multiplatform.data.repository.ECUTemplateRepositoryImpl
 import dev.sxxxi.multiplatform.domain.repository.sntdb.ECURepository
 import dev.sxxxi.multiplatform.domain.repository.sntdb.ECUTemplateRepository
 import dev.sxxxi.multiplatform.domain.usecase.ConnectBluetoothDeviceUseCase
+import dev.sxxxi.multiplatform.domain.usecase.GetEngineOperatingHoursUseCase
 import dev.sxxxi.multiplatform.domain.usecase.SendBluetoothRequestUseCase
 import dev.sxxxi.multiplatform.domain.usecase.UpdateEngineDataUseCase
 import dev.sxxxi.multiplatform.ui.app.AppViewModel
+import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordViewModel
 import dev.sxxxi.multiplatform.ui.enginemonitor.EngineMonitorViewModel
 import dev.sxxxi.multiplatform.ui.widget.BottomBarViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -27,12 +29,14 @@ val viewModelModule = module {
     viewModelOf(::AppViewModel)
     viewModelOf(::EngineMonitorViewModel)
     viewModelOf(::BottomBarViewModel)
+    viewModelOf(::DiagnosisRecordViewModel)
 }
 
 val useCaseModule = module {
     singleOf(::SendBluetoothRequestUseCase)
     singleOf(::UpdateEngineDataUseCase)
     singleOf(::ConnectBluetoothDeviceUseCase)
+    singleOf(::GetEngineOperatingHoursUseCase)
 }
 
 val repositoryModule = module {

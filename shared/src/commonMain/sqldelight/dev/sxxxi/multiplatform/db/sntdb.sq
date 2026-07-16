@@ -53,7 +53,9 @@ CREATE TABLE IF NOT EXISTS engineOperatingHours(
     unit_id INTEGER NOT NULL,
     format_id INTEGER NOT NULL,
     -- + Conversion Formula
-    FOREIGN KEY (unit_id) REFERENCES dataUnit(id)
+    FOREIGN KEY (unit_id) REFERENCES dataUnit(id),
+    FOREIGN KEY (format_id) REFERENCES displayFormat(id)
+
 );
 
 getEngineParamsByCheckCode {
@@ -76,13 +78,14 @@ getEngineParamsByCheckCode {
 getAllEngineOperatingHours {
     SELECT
         opHours.id,
-        opHours.rpm_min,
-        opHours.rpm_max,
-        opHours.op_code,
-        opHours.unit_id,
-        opHours.format_id,
+        opHours.rpm_min AS minRpm,
+        opHours.rpm_max AS maxRpm,
+        opHours.op_code AS opCode,
         dataUnit.id AS dataUnitId,
-        dataUnit.unit AS dataUnitValue
+        dataUnit.unit AS dataUnitValue,
+        displayFormat.id AS displayFormatId,
+        displayFormat.format AS displayFormatValue
     FROM engineOperatingHours AS opHours
-    LEFT JOIN dataUnit ON opHours.unit_id = dataUnit.id;
+    INNER JOIN dataUnit ON opHours.unit_id = dataUnit.id
+    INNER JOIN displayFormat ON opHours.format_id = displayFormat.id;
 }

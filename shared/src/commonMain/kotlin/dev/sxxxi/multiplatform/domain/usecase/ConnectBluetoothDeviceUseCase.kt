@@ -29,12 +29,18 @@ class ConnectBluetoothDeviceUseCase(
         }
 
         // Here's where we initialize SNTDB crap
+        val diagnosisStartRequest = BluetoothRequest.fromData(0xFD)
 
         val requestDeviceName = BluetoothRequest.fromData(0xF0 , 0xEF, 0xEE, 0xED, 0xEC, 0xE4,
             0xE3, 0xE2, 0xE1, 0xE0)
         val requestCheckCode = BluetoothRequest.fromData(0xFE, 0xFF)
         val requestShi = BluetoothRequest.fromData(0xEB, 0xEA, 0xE9)
         val requestModelName = BluetoothRequest.fromData(0xF9, 0xF8, 0xF7, 0xF6, 0xF5, 0xF4, 0xF3, 0xF2)
+
+        val diagnosisStartResponse = sendBluetoothRequest(diagnosisStartRequest).onFailure {
+            Logger.w(tag = "Diagnosis Start") { "UNABLE TO START DIAGNOSIS" }
+        }
+
 
         val deviceName = sendBluetoothRequest(requestDeviceName)
             .map { it.toAsciiString() }
