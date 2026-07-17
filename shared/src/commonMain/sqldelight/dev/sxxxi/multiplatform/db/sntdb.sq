@@ -58,6 +58,43 @@ CREATE TABLE IF NOT EXISTS engineOperatingHours(
 
 );
 
+CREATE TABLE IF NOT EXISTS diagnosis(
+    id INTEGER PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS diagnosisRecord(
+    id INTEGER PRIMARY KEY,
+    diagnosis_id INTEGER NOT NULL,
+    op_code BLOB NOT NULL,
+    FOREIGN KEY (diagnosis_id) REFERENCES diagnosis(id)
+);
+
+CREATE TABLE IF NOT EXISTS diagnosisItem(
+    id INTEGER PRIMARY KEY,
+    code INTEGER UNIQUE NOT NULL,
+    extra_message TEXT NOT NULL DEFAULT '',
+    bit_idx INTEGER NOT NULL CHECK (bit_idx BETWEEN 0 AND 8),
+    diagnosis_record_id INTEGER NOT NULL,
+    display_id INTEGER NOT NULL,
+    FOREIGN KEY (diagnosis_record_id) REFERENCES diagnosisRecord(id),
+    FOREIGN KEY (display_id) REFERENCES diagnosisDisplay(id)
+);
+
+CREATE TABLE IF NOT EXISTS diagnosisDisplay(
+    id INTEGER PRIMARY KEY,
+    normal TEXT NOT NULL,
+    irregular TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ecuDiagnosisItem(
+    id INTEGER PRIMARY KEY,
+    check_code INTEGER NOT NULL,
+    diagnosis_code INTEGER NOT NULL,
+    FOREIGN KEY(check_code) REFERENCES sysData(check_code),
+    FOREIGN KEY(diagnosis_code) REFERENCES diagnosisItem(code)
+);
+
+
 getEngineParamsByCheckCode {
     SELECT
         engineParam.engine_param_id AS id,
@@ -89,3 +126,40 @@ getAllEngineOperatingHours {
     INNER JOIN dataUnit ON opHours.unit_id = dataUnit.id
     INNER JOIN displayFormat ON opHours.format_id = displayFormat.id;
 }
+
+
+
+getDiagnosisByDiagCodes {
+    SELECT
+        d.id AS diagId,
+        dr.id AS recordId,
+        dr.op_code AS opCode,
+        di.id AS diagItemId,
+        di.code AS diagCode,
+        di.bit_idx AS diagBit,
+        di.extra_message AS diagExtraMessage,
+        dd.id AS diagDisplayId,
+        dd.normal AS diagDisplayNormal,
+        dd.irregular AS diagDisplayIrregular
+    FROM ecuDiagnosisItem edi
+    INNER JOIN diagnosisItem di ON di.code = edi.diagnosis_code
+    INNER JOIN diagnosisRecord dr ON di.diagnosis_record_id = dr.id
+    INNER JOIN diagnosis d ON dr.diagnosis_id = d.id
+    INNER JOIN diagnosisDisplay dd ON dd.id = di.display_id
+    WHERE di.code IN ?;
+}
+
+
+
+
+
+
+        --d.id AS diagId,
+        --d.op_code AS opCode,
+        --di.id AS diagItemId,
+        --di.code AS diagCode,
+        --di.bit_idx AS diagBit,
+        --di.extra_message AS diagExtraMessage,
+        --dd.id AS diagDisplayId,
+        --dd.normal AS diagDisplayNormal,
+        --dd.irregular AS diagDisplayIrregular

@@ -230,3 +230,82 @@ INSERT INTO engineOperatingHours(
     10,
     11
 );
+
+CREATE TABLE IF NOT EXISTS diagnosis(
+    id INTEGER PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS diagnosisRecord(
+    id INTEGER PRIMARY KEY,
+    diagnosis_id INTEGER NOT NULL,
+    op_code BLOB NOT NULL,
+    FOREIGN KEY (diagnosis_id) REFERENCES diagnosis(id)
+);
+
+CREATE TABLE IF NOT EXISTS diagnosisItem(
+    id INTEGER PRIMARY KEY,
+    code INTEGER UNIQUE NOT NULL,
+    extra_message TEXT NOT NULL DEFAULT '',
+    bit_idx INTEGER NOT NULL CHECK (bit_idx BETWEEN 0 AND 8),
+    diagnosis_record_id INTEGER NOT NULL,
+    display_id INTEGER NOT NULL,
+    FOREIGN KEY (diagnosis_record_id) REFERENCES diagnosisRecord(id),
+    FOREIGN KEY (display_id) REFERENCES diagnosisDisplay(id)
+);
+
+CREATE TABLE IF NOT EXISTS diagnosisDisplay(
+    id INTEGER PRIMARY KEY,
+    normal TEXT NOT NULL,
+    irregular TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ecuDiagnosisItem(
+    id INTEGER PRIMARY KEY,
+    check_code INTEGER NOT NULL,
+    diagnosis_code INTEGER NOT NULL,
+    FOREIGN KEY(check_code) REFERENCES sysData(check_code),
+    FOREIGN KEY(diagnosis_code) REFERENCES diagnosisItem(code)
+);
+
+INSERT INTO diagnosisDisplay(id, normal, irregular) VALUES
+(4097, 'Normal', 'Irregular'),
+(4100, 'ON', 'OFF');
+
+INSERT INTO diagnosis(id) VALUES
+(40961), (40965), (40967), (40970), (40971), (40972), (40973), (40978),
+(40980), (40981), (41005), (41006), (41007), (41010), (41011), (41012),
+(41014), (41015), (41016), (41031), (41055), (41058);
+
+INSERT INTO diagnosisRecord (diagnosis_id, op_code) VALUES
+(41012, x'86'),      -- Cam position sensor
+(41014, x'81'),      -- TPS
+(41016, x'80'),
+(41016, x'83'),
+(40972, x'85'),      -- Engine shut-off switch
+(40978, x'84');      -- Engine temperature sensor
+
+INSERT INTO diagnosisItem(
+    code, bit_idx, diagnosis_record_id, display_id
+) VALUES
+(15, 1, 40978, 4097),
+(17, 7, 41012, 4097),
+(44, 3, 40978, 4100),
+
+-- TPS
+(124, 3, 41014, 4097),
+(125, 4, 41014, 4097),
+(126, 5, 41014, 4097),
+(127, 6, 41014, 4097),
+(128, 7, 41014, 4097);
+
+INSERT INTO ecuDiagnosisItem(
+    check_code, diagnosis_code
+) VALUES
+(49, 15),
+(49, 17),
+(49, 44),
+(49, 124),
+(49, 125),
+(49, 126),
+(49, 127),
+(49, 128);
