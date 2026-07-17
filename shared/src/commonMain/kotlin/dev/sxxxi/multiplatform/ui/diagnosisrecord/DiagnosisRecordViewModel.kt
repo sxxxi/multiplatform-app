@@ -5,11 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 import dev.sxxxi.multiplatform.domain.repository.sntdb.ECURepository
 import dev.sxxxi.multiplatform.domain.usecase.GetEngineOperatingHoursUseCase
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -23,15 +21,27 @@ class DiagnosisRecordViewModel(
     val uiState: StateFlow<DiagnosisRecordUiState> = combine(
         ecuRepository.engineOperatingHours,
         ecuRepository.sysData,
-    ) { engineOp, sysData ->
+        ecuRepository.ecuData,
+    ) { engineOp, sysData, ecuData ->
         DiagnosisRecordUiState(
             serialNumber = sysData?.productNumber ?: "",
-            engineSpeedRecords = engineOp.map {
-                EngineSpeedRecordItem(
-                    lower = it.minRpm,
-                    upper = it.maxRpm,
-                    time = it.rawValue.toDouble()
-                )
+            engineSpeedRecords = engineOp
+                .filter { it.minRpm != 0 || it.maxRpm != 7000 }
+                .map {
+                    EngineSpeedRecordItemUi(
+                        lower = it.minRpm,
+                        upper = it.maxRpm,
+                        time = it.rawValue.toDouble()
+                    )
+                },
+            diagnosisRecords = ecuData.diagnosisRecords.flatMap { diagnosis ->
+                diagnosis.records.flatMap { record ->
+                    record.items.map { item ->
+                        DiagnosisRecordItemUi(
+                            code = item.code
+                        )
+                    }
+                }
             }
         )
     }.stateIn(

@@ -3,6 +3,7 @@ package dev.sxxxi.multiplatform.ui.enginemonitor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,12 +29,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
 import kotlinx.coroutines.delay
+import multiplatform.shared.generated.resources.Res
+import multiplatform.shared.generated.resources.intake_air_pressure_imperial
+import multiplatform.shared.generated.resources.intake_air_pressure_metric
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.seconds
 
 private val engineParamModifier = Modifier
         .fillMaxSize()
-        .height(80.dp)
+        .height(120.dp)
+
+private fun toStringResource(id: Int): StringResource = when (id) {
+    40 -> Res.string.intake_air_pressure_metric
+    41 -> Res.string.intake_air_pressure_imperial
+    else -> Res.string.intake_air_pressure_metric
+}
 
 @Composable
 @OptIn(ExperimentalGridApi::class)
@@ -80,22 +92,32 @@ private fun EngineParam(
     modifier: Modifier = Modifier,
     param: EngineParamItem,
 ) {
-    Card(
+    Column(
         modifier = engineParamModifier.then(modifier),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
     ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+        Card(
+            modifier = Modifier.weight(1f),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
         ) {
-            Text(text = param.value)
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(text = param.unit)
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = param.value)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(text = param.unit)
+            }
         }
+        Text(
+            modifier = Modifier.padding(start = 16.dp),
+            text = stringResource(
+                toStringResource(param.id)
+            )
+        )
     }
 }
 
@@ -104,7 +126,7 @@ private fun EngineParam(
 private fun EngineParamScreenPreview() {
     val uiState = EngineMonitorUiState(
         engineParams = List(20) {
-            EngineParamItem("10.00", "V")
+            EngineParamItem(40, "10.00", "V")
         }
     )
     EngineMonitorScreen(uiState = uiState)

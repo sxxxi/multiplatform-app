@@ -108,7 +108,7 @@ private fun ScreenHeader(ecmNumber: String) {
 
 @Composable
 private fun DiagnosisRecords(
-    items: List<DiagnosisRecordItem>
+    items: List<DiagnosisRecordItemUi>
 ) {
     val scrollState = rememberScrollState()
 
@@ -132,7 +132,7 @@ private fun DiagnosisRecords(
 
 @Composable
 private fun EngineSpeedRecords(
-    items: List<EngineSpeedRecordItem>
+    items: List<EngineSpeedRecordItemUi>
 ) {
     val scrollState = rememberScrollState()
 
@@ -201,7 +201,7 @@ private fun EngineSpeedRecordsHeader() {
 @Composable
 @OptIn(ExperimentalGridApi::class)
 private fun DiagnosisRecord(
-    item: DiagnosisRecordItem
+    item: DiagnosisRecordItemUi
 ) {
     DiagnosisRecordRowTemplate(
         modifier = Modifier
@@ -223,7 +223,7 @@ private fun DiagnosisRecord(
 }
 
 @Composable
-private fun EngineSpeedRecord(item: EngineSpeedRecordItem) {
+private fun EngineSpeedRecord(item: EngineSpeedRecordItemUi) {
     EngineSpeedRecordRowTemplate(
         modifier = Modifier.padding(rowPaddingValues),
         col1 = {
@@ -302,10 +302,10 @@ private fun DiagnosisRecordScreenPreview() {
     val uiState = DiagnosisRecordUiState(
         serialNumber = "6S1-8591A-53",
         diagnosisRecords = List(160) {
-            DiagnosisRecordItem(5, "Test Sensor", 10)
+            DiagnosisRecordItemUi(5, "Test Sensor", 10)
         },
         engineSpeedRecords = List(160) {
-            EngineSpeedRecordItem(1000, 2000, 3.5)
+            EngineSpeedRecordItemUi(1000, 2000, 3.5)
         }
     )
     DiagnosisRecordScreen(uiState = uiState)

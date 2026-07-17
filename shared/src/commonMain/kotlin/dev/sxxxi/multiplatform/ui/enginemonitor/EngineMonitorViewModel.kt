@@ -26,7 +26,7 @@ class EngineMonitorViewModel(
         EngineMonitorUiState(
             engineParams = params.map { param ->
                 EngineParamItem(
-                    label = param.id.toString(),
+                    id = param.id,
                     value = param.rawValue.toString(),
                     unit = param.unit.value
                 )

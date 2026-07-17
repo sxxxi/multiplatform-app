@@ -5,7 +5,7 @@ data class EngineMonitorUiState(
 )
 
 data class EngineParamItem(
-    val label: String = "",
+    val id: Int,
     val value: String = "",
     val unit: String = "",
 )

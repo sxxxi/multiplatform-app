@@ -1,4 +1,5 @@
 <resources>
+    <string name="undefined">???</string>
     <string name="mainmenu_btn_diag_record">Diagnosis Records</string>
     <string name="mainmenu_btn_engine_monitor">Engine Monitor</string>
     <string name="mainmenu_btn_tachometer">Tachometer</string>

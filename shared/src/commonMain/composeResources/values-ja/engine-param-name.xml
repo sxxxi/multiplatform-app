@@ -1,4 +1,4 @@
 <resources>
-    <string name="intake_air_pressure_kpa">Intake Air Pressure (kPa)</string>
-    <string name="intake_air_pressure_inHg">Intake Air Pressure (inHg)</string>
+    <string name="intake_air_pressure_metric">吸気圧 (kPa)</string>
+    <string name="intake_air_pressure_imperial">吸気圧 (inHg)</string>
 </resources>

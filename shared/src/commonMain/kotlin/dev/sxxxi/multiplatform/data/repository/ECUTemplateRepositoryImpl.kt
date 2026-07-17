@@ -4,6 +4,10 @@ import dev.sxxxi.multiplatform.data.local.DatabaseDriverFactory
 import dev.sxxxi.multiplatform.db.AppDatabase
 import dev.sxxxi.multiplatform.domain.model.sntdb.ConversionMode
 import dev.sxxxi.multiplatform.domain.model.sntdb.DataUnit
+import dev.sxxxi.multiplatform.domain.model.sntdb.Diagnosis
+import dev.sxxxi.multiplatform.domain.model.sntdb.DiagnosisDisplay
+import dev.sxxxi.multiplatform.domain.model.sntdb.DiagnosisItem
+import dev.sxxxi.multiplatform.domain.model.sntdb.DiagnosisRecord
 import dev.sxxxi.multiplatform.domain.model.sntdb.DisplayFormat
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineOperatingHours
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineParam
@@ -61,6 +65,38 @@ class ECUTemplateRepositoryImpl(driverFactory: DatabaseDriverFactory) : ECUTempl
                         id = row.displayFormatId.toInt(),
                         value = row.displayFormatValue
                     )
+                )
+            }
+    }
+
+    override fun getDiagnosisItemsByDiagCodes(diagCodes: List<Int>): List<Diagnosis> {
+        return dbQuery.getDiagnosisByDiagCodes(diagCodes.map(Int::toLong))
+            .executeAsList()
+            .groupBy { it.diagId }
+            .map { (diagId, diagnosisRows) ->
+                Diagnosis(
+                    id = diagId.toInt(),
+                    records = diagnosisRows
+                        .groupBy { it.recordId }
+                        .map { (_, recordRows) ->
+                            val first = recordRows.first()
+                            DiagnosisRecord(
+                                opCode = first.opCode,
+                                items = recordRows.map { row ->
+                                    DiagnosisItem(
+                                        id = row.diagItemId.toInt(),
+                                        code = row.diagCode.toInt(),
+                                        bit = row.diagBit.toInt(),
+                                        extraMessage = row.diagExtraMessage,
+                                        diagnosisDisplay = DiagnosisDisplay(
+                                            id = row.diagDisplayId.toInt(),
+                                            normal = row.diagDisplayNormal,
+                                            irregular = row.diagDisplayIrregular
+                                        )
+                                    )
+                                }
+                            )
+                        }
                 )
             }
     }

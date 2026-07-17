@@ -1,5 +1,6 @@
 package dev.sxxxi.multiplatform.data.repository
 
+import dev.sxxxi.multiplatform.domain.model.sntdb.Diagnosis
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineOperatingHours
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineParam
 import dev.sxxxi.multiplatform.domain.model.sntdb.SysData
@@ -10,10 +11,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlin.collections.emptyList
+
+data class ECUData(
+    val diagnosisRecords: List<Diagnosis> = emptyList()
+)
+
 
 class ECURepositoryImpl(
     private val templateRepository: ECUTemplateRepositoryImpl,
@@ -45,6 +48,28 @@ class ECURepositoryImpl(
 
     private val mutEngineOperatingHours = MutableStateFlow<List<EngineOperatingHours>>(emptyList())
     override val engineOperatingHours: StateFlow<List<EngineOperatingHours>> = mutEngineOperatingHours
+
+    override val ecuData = combine(
+        sysData,
+        paramValues
+    ) { sys, _ ->
+        if (sys == null) {
+            return@combine ECUData()
+        }
+
+        ECUData(
+            diagnosisRecords = templateRepository.getDiagnosisItemsByDiagCodes()
+        )
+
+    }.stateIn(
+        scope = scope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = ECUData()
+    )
+
+
+
+
 
     override fun updateSysData(sysData: SysData) {
         mutSysData.value = sysData

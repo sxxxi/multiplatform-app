@@ -4,11 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordItem
 import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordScreen
-import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordUiState
 import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordViewModel
-import dev.sxxxi.multiplatform.ui.diagnosisrecord.EngineSpeedRecordItem
 import dev.sxxxi.multiplatform.ui.enginemonitor.EngineMonitorScreen
 import dev.sxxxi.multiplatform.ui.enginemonitor.EngineMonitorViewModel
 import dev.sxxxi.multiplatform.ui.mainmenu.MainMenuScreen

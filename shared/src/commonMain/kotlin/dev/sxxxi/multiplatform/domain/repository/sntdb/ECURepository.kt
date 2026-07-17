@@ -1,5 +1,6 @@
 package dev.sxxxi.multiplatform.domain.repository.sntdb
 
+import dev.sxxxi.multiplatform.data.repository.ECUData
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineOperatingHours
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineParam
 import dev.sxxxi.multiplatform.domain.model.sntdb.SysData
@@ -13,4 +14,5 @@ interface ECURepository {
     fun updateParamValues(newValues: Map<Int, Long>)
     fun updateEngineOperatingHours(newValues: List<EngineOperatingHours>)
     val engineOperatingHours: StateFlow<List<EngineOperatingHours>>
+    val ecuData: StateFlow<ECUData>
 }

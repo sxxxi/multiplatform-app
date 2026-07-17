@@ -1,0 +1,24 @@
+<resources>
+    <string name="diag_electronic_throttle_system">Electronic throttle system</string>
+    <string name="diag_etv_power_supply">ETV power supply</string>
+    <string name="diag_tps">TPS</string>
+    <string name="diag_aps">APS</string>
+    <string name="diag_pulser_coil">Pulser coil</string>
+    <string name="diag_engine_temperature_sensor">Engine temperature sensor</string>
+    <string name="diag_knock_sensor">Knock sensor</string>
+    <string name="diag_battery_voltage">Battery Voltage</string>
+    <string name="diag_air_temperature_sensor">Air temperature sensor</string>
+    <string name="diag_cam_position_sensor_ex">Cam position sensor (EX)</string>
+    <string name="diag_neutral_switch">Neutral switch</string>
+    <string name="diag_water_in_fuel">Water in fuel</string>
+    <string name="diag_air_pressure_sensor">Air pressure sensor</string>
+    <string name="diag_oil_pressure_sensor">Oil pressure sensor</string>
+    <string name="diag_engine_shut_off_switch">Engine shut-off switch</string>
+    <string name="diag_shift_cutoff_switch">Shift cut-off switch</string>
+    <string name="diag_main_power_supply">Main power supply</string>
+    <string name="diag_cam_position_sensor_stbd_in">Cam position sensor (STBD IN)</string>
+    <string name="diag_cam_position_sensor_port_in">Cam position sensor (PORT IN)</string>
+    <string name="diag_ocv_stbd">OCB (STBD)</string>
+    <string name="diag_ocv_port">OCB (port)</string>
+    <string name="diag_immobilizer">Immobilizer</string>
+</resources>

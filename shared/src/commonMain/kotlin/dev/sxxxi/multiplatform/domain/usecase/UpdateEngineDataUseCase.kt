@@ -1,8 +1,6 @@
 package dev.sxxxi.multiplatform.domain.usecase
 
-import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothRequest
-import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothResponse
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineParam
 import dev.sxxxi.multiplatform.domain.utils.BluetoothPacketUtils
 import kotlinx.coroutines.flow.Flow
