@@ -17,6 +17,7 @@ import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.NSData
+import platform.Foundation.NSLog
 import platform.Foundation.create
 import platform.Foundation.writeToFile
 
@@ -31,6 +32,8 @@ class IosDatabaseDriverFactory : DatabaseDriverFactory {
         val documentsPath = documentsUrl.path ?: ""
 
         val databasePath = "$documentsPath/$databaseName"
+        NSLog("[Database] Documents path: $documentsPath")
+        NSLog("[Database] Full database path: $databasePath")
 
         // 2. Safely delete existing DB and journal files on every restart
         try {
@@ -42,18 +45,21 @@ class IosDatabaseDriverFactory : DatabaseDriverFactory {
             )
             for (path in pathsToDelete) {
                 if (fileManager.fileExistsAtPath(path)) {
+                    NSLog("[Database] Deleting existing file at: $path")
                     fileManager.removeItemAtPath(path, null)
                 }
             }
         } catch (e: Exception) {
+            NSLog("[Database] Error deleting files: ${e.message}")
             e.printStackTrace()
         }
 
         // 3. Copy the fresh seed file from composeResources
         runBlocking(Dispatchers.IO) {
             try {
-                // Note: Matching your updated path structure "files/database/$databaseName"
+                NSLog("[Database] Reading bytes from: files/database/$databaseName")
                 val bytes = Res.readBytes("files/database/$databaseName")
+                NSLog("[Database] Successfully read ${bytes.size} bytes")
 
                 // Pin the bytes to Kotlin-Native memory and convert to iOS NSData
                 val nsData = bytes.usePinned { pinned ->
@@ -61,8 +67,14 @@ class IosDatabaseDriverFactory : DatabaseDriverFactory {
                 }
 
                 // Write the file to the documents folder
-                nsData.writeToFile(databasePath, true)
+                val success = nsData.writeToFile(databasePath, true)
+                if (success) {
+                    NSLog("[Database] Successfully wrote database to: $databasePath")
+                } else {
+                    NSLog("[Database] Failed to write database to: $databasePath")
+                }
             } catch (e: Exception) {
+                NSLog("[Database] Error copying seed database: ${e.message}")
                 e.printStackTrace()
             }
         }
@@ -72,9 +84,11 @@ class IosDatabaseDriverFactory : DatabaseDriverFactory {
             schema = AppDatabase.Schema,
             name = databaseName,
             onConfiguration = { config ->
+                NSLog("[Database] Configuring driver with basePath: $documentsPath")
                 config.copy(
                     extendedConfig = DatabaseConfiguration.Extended(
-                        foreignKeyConstraints = true
+                        foreignKeyConstraints = true,
+                        basePath = documentsPath
                     )
                 )
             }

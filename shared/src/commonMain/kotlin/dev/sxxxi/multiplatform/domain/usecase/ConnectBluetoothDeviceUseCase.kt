@@ -44,6 +44,8 @@ class ConnectBluetoothDeviceUseCase(
             .map { it.toIntBigEndian() }
             .getOrNull()
 
+        Logger.d(tag = "USE CASE") { checkCode.toString() }
+
         checkCode?.let { cc ->
             val sysData = SysData(
                 checkCode = cc,

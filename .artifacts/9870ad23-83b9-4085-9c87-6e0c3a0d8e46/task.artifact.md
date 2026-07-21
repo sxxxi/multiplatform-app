@@ -1,0 +1,4 @@
+- [x] Fix Database Copy and Path on iOS
+    - [x] Add `NSLog` statements for debugging path and copy process
+    - [x] Update `NativeSqliteDriver` to use `basePath` in `onConfiguration`
+    - [x] Verify build and logging output

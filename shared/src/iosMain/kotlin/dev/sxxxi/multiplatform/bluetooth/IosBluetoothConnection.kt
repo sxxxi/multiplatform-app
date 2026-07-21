@@ -43,7 +43,7 @@ class IosBluetoothConnection(
     private val hexFormat = HexFormat {
         upperCase = true
         bytes {
-            byteSeparator = " " // Set your delimiter here
+            byteSeparator = " "
         }
     }
 
@@ -69,7 +69,7 @@ class IosBluetoothConnection(
                 writeContinuation = null
             }
             writeContinuation = continuation
-            NSLog("[$TAG] Writing to the device: [${buf.toHexString(hexFormat)}]")
+            NSLog("[$TAG] Write: [ ${buf.toHexString(hexFormat)} ]")
             
             val data = buf.toNSData()
             peripheral.writeValue(data, writeCharacteristic, CBCharacteristicWriteWithResponse)
@@ -94,9 +94,10 @@ class IosBluetoothConnection(
     }
 
     override fun notifyResponse(response: ByteArray) {
+        NSLog("[$TAG] Notification: [ ${response.toHexString(hexFormat)} ]")
         writeContinuation?.let { continuation ->
             if (continuation.isActive) {
-                continuation.resume(response) { cause, _, _ ->
+                continuation.resume(response) { _, _, _ ->
                     writeContinuation = null
                 }
                 cleanupContinuation()
@@ -119,6 +120,7 @@ class IosBluetoothConnection(
     }
 
     override fun close() {
+        NSLog("[$TAG] Closing connection")
         disconnect()
     }
 }
