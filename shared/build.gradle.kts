@@ -83,6 +83,7 @@ kotlin {
             implementation(libs.kotlinx.io)
 
             // SQLDelight
+            implementation(libs.sqldelight.runtime)
             implementation(libs.sqldelight.coroutines)
 
         }

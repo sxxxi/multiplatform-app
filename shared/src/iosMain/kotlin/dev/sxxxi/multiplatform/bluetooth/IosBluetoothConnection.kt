@@ -89,7 +89,7 @@ class IosBluetoothConnection(
     override fun notifyResponse(response: ByteArray) {
         writeContinuation?.let { continuation ->
             if (continuation.isActive) {
-                continuation.resume(response) {
+                continuation.resume(response) { cause, _, _ ->
                     writeContinuation = null
                 }
                 cleanupContinuation()
