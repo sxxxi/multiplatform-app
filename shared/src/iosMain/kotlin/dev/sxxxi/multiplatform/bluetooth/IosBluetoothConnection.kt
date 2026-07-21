@@ -40,6 +40,13 @@ class IosBluetoothConnection(
     private val writeMutex = Mutex()
     private var writeContinuation: CancellableContinuation<ByteArray>? = null
 
+    private val hexFormat = HexFormat {
+        upperCase = true
+        bytes {
+            byteSeparator = " " // Set your delimiter here
+        }
+    }
+
     override suspend fun send(buf: ByteArray): Result<ByteArray> = withContext(ioDispatcher) {
         if (!semaphore.tryAcquire()) {
             return@withContext Result.failure(
@@ -62,7 +69,7 @@ class IosBluetoothConnection(
                 writeContinuation = null
             }
             writeContinuation = continuation
-            NSLog("[$TAG] Writing to the device")
+            NSLog("[$TAG] Writing to the device: [${buf.toHexString(hexFormat)}]")
             
             val data = buf.toNSData()
             peripheral.writeValue(data, writeCharacteristic, CBCharacteristicWriteWithResponse)

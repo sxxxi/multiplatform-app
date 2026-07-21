@@ -19,16 +19,6 @@ sqldelight {
 }
 
 kotlin {
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64()
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
-        }
-    }
-    
     androidLibrary {
        namespace = "dev.sxxxi.multiplatform.shared"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -43,6 +33,17 @@ kotlin {
        withHostTest {
            isIncludeAndroidResources = true
        }
+    }
+
+    // Apply this to wherever your iOS targets are declared (e.g., iosX64(), iosArm64(), iosSimulatorArm64())
+    val iosTargets = listOf(iosArm64(), iosSimulatorArm64())
+
+    iosTargets.forEach { target ->
+        target.binaries.framework {
+            baseName = "Shared"
+            // ADD THIS LINE: Explicitly tells Xcode to bind SQLite3
+            linkerOpts("-lsqlite3")
+        }
     }
 
     sourceSets {
@@ -83,11 +84,11 @@ kotlin {
             implementation(libs.kotlinx.io)
 
             // SQLDelight
-            implementation(libs.sqldelight.runtime)
+            // implementation(libs.sqldelight.runtime)
             implementation(libs.sqldelight.coroutines)
 
         }
-        iosMain.dependencies {
+        nativeMain.dependencies {
             implementation(libs.sqldelight.native.driver)
         }
         commonTest.dependencies {

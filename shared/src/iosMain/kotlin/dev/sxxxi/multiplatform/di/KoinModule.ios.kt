@@ -15,7 +15,9 @@ val sqlDelightModule = module {
 }
 
 actual fun platformModule() = module {
-    sqlDelightModule
+    includes(
+        sqlDelightModule
+    )
 }
 
 actual fun bluetoothModule() = module {
