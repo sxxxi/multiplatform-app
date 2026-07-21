@@ -31,10 +31,8 @@ import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
 import dev.sxxxi.multiplatform.ui.StringResUtils
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private val rowPaddingValues = PaddingValues(

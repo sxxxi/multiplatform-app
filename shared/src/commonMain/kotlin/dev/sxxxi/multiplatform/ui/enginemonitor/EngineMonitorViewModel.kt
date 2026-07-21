@@ -20,11 +20,11 @@ class EngineMonitorViewModel(
 
     val bluetoothConnectionState = bluetoothConnectionRepository.connectionState
     val engineMonitorUiState = combine(
-        ecuRepository.engineParams,
+        ecuRepository.ecuData,
         flowOf(1),
-    ) { params, _ ->
+    ) { ecuData, _ ->
         EngineMonitorUiState(
-            engineParams = params.map { param ->
+            engineParams = ecuData.engineParams.map { param ->
                 EngineParamItem(
                     id = param.id,
                     value = param.rawValue.toString(),
@@ -39,7 +39,7 @@ class EngineMonitorViewModel(
     )
 
     fun updateParams() = viewModelScope.launch {
-        val engineParams = ecuRepository.engineParams.value
+        val engineParams = ecuRepository.ecuData.value.engineParams
         val updated = updateEngineDataUseCase(engineParams)
             .firstOrNull() ?: engineParams
         ecuRepository.updateParamValues(

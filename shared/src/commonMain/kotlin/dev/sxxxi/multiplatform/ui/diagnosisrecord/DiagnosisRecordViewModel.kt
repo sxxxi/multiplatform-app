@@ -3,6 +3,7 @@ package dev.sxxxi.multiplatform.ui.diagnosisrecord
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 import dev.sxxxi.multiplatform.domain.repository.sntdb.ECURepository
 import dev.sxxxi.multiplatform.domain.usecase.GetDiagCodesUseCase
@@ -22,14 +23,19 @@ class DiagnosisRecordViewModel(
     val bluetoothConnectionState = bluetoothConnectionRepository.connectionState
 
     val uiState: StateFlow<DiagnosisRecordUiState> = combine(
-        ecuRepository.engineOperatingHours,
-        ecuRepository.sysData,
+        bluetoothConnectionState,
         ecuRepository.ecuData,
-    ) { engineOp, sysData, ecuData ->
+    ) { conn, ecuData ->
         Logger.d(tag = "DIAGNOSIS") { ecuData.diagnosisRecords.size.toString() }
+        if (conn !is BluetoothConnectionState.Connected) {
+            return@combine DiagnosisRecordUiState()
+        }
+
+        val sysData = ecuData.sysData
+
         DiagnosisRecordUiState(
             serialNumber = sysData?.productNumber ?: "",
-            engineSpeedRecords = engineOp
+            engineSpeedRecords = ecuData.engineOperatingHours
                 .filter { it.minRpm != 0 || it.maxRpm != 7000 }
                 .map {
                     EngineSpeedRecordItemUi(
@@ -61,7 +67,7 @@ class DiagnosisRecordViewModel(
         )
 
         getEngineOperatingHoursUseCase(
-            ecuRepository.engineOperatingHours.value
+            ecuRepository.ecuData.value.engineOperatingHours
         ).collect {
             ecuRepository.updateEngineOperatingHours(it)
         }
