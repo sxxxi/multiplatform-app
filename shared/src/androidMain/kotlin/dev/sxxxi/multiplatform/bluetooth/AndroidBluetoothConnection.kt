@@ -6,7 +6,6 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresPermission
-import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection.Companion.REQUEST_TIMEOUT_MS
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection.Companion.TAG

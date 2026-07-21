@@ -2,12 +2,13 @@ package dev.sxxxi.multiplatform.di
 
 import dev.sxxxi.multiplatform.data.repository.ECURepositoryImpl
 import dev.sxxxi.multiplatform.data.repository.ECUTemplateRepositoryImpl
+import dev.sxxxi.multiplatform.domain.gateway.BluetoothEcuGateway
+import dev.sxxxi.multiplatform.domain.gateway.EcuGateway
 import dev.sxxxi.multiplatform.domain.repository.sntdb.ECURepository
 import dev.sxxxi.multiplatform.domain.repository.sntdb.ECUTemplateRepository
 import dev.sxxxi.multiplatform.domain.usecase.ConnectBluetoothDeviceUseCase
 import dev.sxxxi.multiplatform.domain.usecase.GetDiagCodesUseCase
 import dev.sxxxi.multiplatform.domain.usecase.GetEngineOperatingHoursUseCase
-import dev.sxxxi.multiplatform.domain.usecase.SendBluetoothRequestUseCase
 import dev.sxxxi.multiplatform.domain.usecase.UpdateEngineDataUseCase
 import dev.sxxxi.multiplatform.ui.app.AppViewModel
 import dev.sxxxi.multiplatform.ui.diagnosisrecord.DiagnosisRecordViewModel
@@ -34,7 +35,6 @@ val viewModelModule = module {
 }
 
 val useCaseModule = module {
-    singleOf(::SendBluetoothRequestUseCase)
     singleOf(::UpdateEngineDataUseCase)
     singleOf(::ConnectBluetoothDeviceUseCase)
     singleOf(::GetEngineOperatingHoursUseCase)
@@ -44,6 +44,10 @@ val useCaseModule = module {
 val repositoryModule = module {
     singleOf(::ECUTemplateRepositoryImpl) bind ECUTemplateRepository::class
     singleOf(::ECURepositoryImpl) bind ECURepository::class
+}
+
+val gatewayModule = module {
+    singleOf(::BluetoothEcuGateway) bind EcuGateway::class
 }
 
 val commonModule = module {
@@ -57,6 +61,7 @@ val commonModule = module {
         viewModelModule,
         useCaseModule,
         repositoryModule,
+        gatewayModule,
     )
 }
 

@@ -2,12 +2,24 @@ package dev.sxxxi.multiplatform.domain.repository.bluetooth
 
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 interface BluetoothConnectionRepository {
     val connectionState: StateFlow<BluetoothConnectionState>
     fun connect(identifier: String)
     fun disconnect()
+
+    suspend fun connectBlocking(identifier: String) {
+        connect(identifier)
+        withTimeout(10.seconds) {
+            connectionState.first { state ->
+                state is BluetoothConnectionState.Connected
+            }
+        }
+    }
 
     companion object {
         const val TAG = "BluetoothConnectionRepository"

@@ -4,10 +4,10 @@ import android.bluetooth.BluetoothManager
 import android.content.Context
 import dev.sxxxi.multiplatform.bluetooth.AndroidBluetoothConnectionRepository
 import dev.sxxxi.multiplatform.bluetooth.AndroidBluetoothScanRepository
-import dev.sxxxi.multiplatform.local.AndroidDatabaseDriverFactory
 import dev.sxxxi.multiplatform.data.local.DatabaseDriverFactory
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothScanRepository
+import dev.sxxxi.multiplatform.local.AndroidDatabaseDriverFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.Module

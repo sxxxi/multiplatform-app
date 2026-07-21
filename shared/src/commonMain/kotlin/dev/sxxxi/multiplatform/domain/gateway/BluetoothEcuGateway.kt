@@ -1,4 +1,4 @@
-package dev.sxxxi.multiplatform.domain.usecase
+package dev.sxxxi.multiplatform.domain.gateway
 
 import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection
@@ -7,10 +7,10 @@ import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothRequest
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothResponse
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 
-class SendBluetoothRequestUseCase(
+class BluetoothEcuGateway(
     private val connectionRepository: BluetoothConnectionRepository,
-) {
-    suspend operator fun invoke(request: BluetoothRequest): Result<BluetoothResponse> {
+) : EcuGateway {
+    override suspend fun request(request: BluetoothRequest): Result<BluetoothResponse> {
         try {
             val requestRaw = request.toByteArray()
             val connection = getConnection()

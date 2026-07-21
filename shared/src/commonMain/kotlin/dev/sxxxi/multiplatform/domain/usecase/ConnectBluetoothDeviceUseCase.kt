@@ -1,6 +1,7 @@
 package dev.sxxxi.multiplatform.domain.usecase
 
 import co.touchlab.kermit.Logger
+import dev.sxxxi.multiplatform.domain.gateway.EcuGateway
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothRequest
 import dev.sxxxi.multiplatform.domain.model.sntdb.SysData
@@ -11,20 +12,13 @@ import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
 
 class ConnectBluetoothDeviceUseCase(
-    private val sendBluetoothRequest: SendBluetoothRequestUseCase,
     private val bluetoothConnectionRepository: BluetoothConnectionRepository,
     private val ecuRepository: ECURepository,
+    private val ecuGateway: EcuGateway,
 ) {
     suspend operator fun invoke(deviceId: String) {
-        bluetoothConnectionRepository.connect(deviceId)
-
         Logger.d { "Waiting to establish connection" }
-
-        withTimeout(10.seconds) {
-            bluetoothConnectionRepository.connectionState.first { state ->
-                state is BluetoothConnectionState.Connected
-            }
-        }
+        bluetoothConnectionRepository.connectBlocking(deviceId)
 
         // Here's where we initialize SNTDB
         val diagnosisStartRequest = BluetoothRequest.fromData(0xFD)
@@ -33,14 +27,14 @@ class ConnectBluetoothDeviceUseCase(
             0xE3, 0xE2, 0xE1, 0xE0)
         val requestCheckCode = BluetoothRequest.fromData(0xFE, 0xFF)
 
-        sendBluetoothRequest(diagnosisStartRequest).onFailure {
+        ecuGateway.request(diagnosisStartRequest).onFailure {
             Logger.w(tag = "Diagnosis Start") { "UNABLE TO START DIAGNOSIS" }
         }
 
-        val deviceName = sendBluetoothRequest(requestDeviceName)
+        val deviceName = ecuGateway.request(requestDeviceName)
             .map { it.toAsciiString() }
             .getOrNull()
-        val checkCode = sendBluetoothRequest(requestCheckCode)
+        val checkCode = ecuGateway.request(requestCheckCode)
             .map { it.toIntBigEndian() }
             .getOrNull()
 
@@ -57,10 +51,10 @@ class ConnectBluetoothDeviceUseCase(
         /*
         val requestShi = BluetoothRequest.fromData(0xEB, 0xEA, 0xE9)
         val requestModelName = BluetoothRequest.fromData(0xF9, 0xF8, 0xF7, 0xF6, 0xF5, 0xF4, 0xF3, 0xF2)
-        val engineSerial = sendBluetoothRequest(requestShi)
+        val engineSerial = ecuGateway.request(requestShi)
             .map { it.toHexString() }
             .getOrNull()
-        val modelName = sendBluetoothRequest(requestModelName)
+        val modelName = ecuGateway.request(requestModelName)
             .map { it.toHexString() }
             .getOrNull()
          */

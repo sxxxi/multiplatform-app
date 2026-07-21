@@ -1,10 +1,11 @@
 package dev.sxxxi.multiplatform.domain.usecase
 
+import dev.sxxxi.multiplatform.domain.gateway.EcuGateway
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothRequest
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothResponse
 
 class GetDiagCodesUseCase(
-    private val sendBluetoothRequestUseCase: SendBluetoothRequestUseCase,
+    private val ecuGateway: EcuGateway,
 ) {
     suspend operator fun invoke(): List<Int> {
         val diagCodes = mutableListOf<Int>()
@@ -35,7 +36,7 @@ class GetDiagCodesUseCase(
     private suspend fun getDiagCodes(code: Int, vararg position: Int): List<Int> {
         val request = BluetoothRequest.fromData(code, *position, 0x00)
 
-        sendBluetoothRequestUseCase(request).onSuccess { response ->
+        ecuGateway.request(request).onSuccess { response ->
             val isValid = isResponseValid(request, response) { response ->
                 val resCode = response.body.echo[0]
                 val status = response.body.data[0]
