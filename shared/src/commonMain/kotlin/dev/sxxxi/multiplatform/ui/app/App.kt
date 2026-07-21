@@ -49,7 +49,6 @@ fun App() {
                     onStopScan = { appViewModel.stopScan() },
                     onConnect = appViewModel::connect,
                     onDisconnect = appViewModel::disconnect,
-                    onSend = appViewModel::sendRequest,
                 )
             }
         }
