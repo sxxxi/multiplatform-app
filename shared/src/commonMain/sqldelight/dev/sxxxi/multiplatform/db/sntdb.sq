@@ -127,8 +127,6 @@ getAllEngineOperatingHours {
     INNER JOIN displayFormat ON opHours.format_id = displayFormat.id;
 }
 
-
-
 getDiagnosisByDiagCodes {
     SELECT
         d.id AS diagId,
@@ -141,25 +139,9 @@ getDiagnosisByDiagCodes {
         dd.id AS diagDisplayId,
         dd.normal AS diagDisplayNormal,
         dd.irregular AS diagDisplayIrregular
-    FROM ecuDiagnosisItem edi
-    INNER JOIN diagnosisItem di ON di.code = edi.diagnosis_code
-    INNER JOIN diagnosisRecord dr ON di.diagnosis_record_id = dr.id
-    INNER JOIN diagnosis d ON dr.diagnosis_id = d.id
-    INNER JOIN diagnosisDisplay dd ON dd.id = di.display_id
+    FROM diagnosis d
+    INNER JOIN diagnosisRecord dr ON d.id = dr.diagnosis_id
+    INNER JOIN diagnosisItem di ON dr.id = di.diagnosis_record_id
+    INNER JOIN diagnosisDisplay dd ON di.display_id = dd.id
     WHERE di.code IN ?;
 }
-
-
-
-
-
-
-        --d.id AS diagId,
-        --d.op_code AS opCode,
-        --di.id AS diagItemId,
-        --di.code AS diagCode,
-        --di.bit_idx AS diagBit,
-        --di.extra_message AS diagExtraMessage,
-        --dd.id AS diagDisplayId,
-        --dd.normal AS diagDisplayNormal,
-        --dd.irregular AS diagDisplayIrregular

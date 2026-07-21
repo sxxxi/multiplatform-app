@@ -276,20 +276,20 @@ INSERT INTO diagnosis(id) VALUES
 (40980), (40981), (41005), (41006), (41007), (41010), (41011), (41012),
 (41014), (41015), (41016), (41031), (41055), (41058);
 
-INSERT INTO diagnosisRecord (diagnosis_id, op_code) VALUES
-(41012, x'86'),      -- Cam position sensor
-(41014, x'81'),      -- TPS
-(41016, x'80'),
-(41016, x'83'),
-(40972, x'85'),      -- Engine shut-off switch
-(40978, x'84');      -- Engine temperature sensor
+INSERT INTO diagnosisRecord (id, diagnosis_id, op_code) VALUES
+(1, 41012, x'86'),      -- Cam position sensor
+(2, 41014, x'81'),      -- TPS
+(3, 41016, x'80'),
+(4, 41016, x'83'),
+(5, 40972, x'85'),      -- Engine shut-off switch
+(6, 40978, x'84');      -- Engine temperature sensor
 
 INSERT INTO diagnosisItem(
     code, bit_idx, diagnosis_record_id, display_id
 ) VALUES
-(15, 1, 40978, 4097),
-(17, 7, 41012, 4097),
-(44, 3, 40978, 4100),
+(15, 1, 6, 4097),
+(17, 7, 1, 4097),
+(44, 3, 6, 4100),
 
 -- TPS
 (124, 3, 41014, 4097),

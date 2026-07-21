@@ -42,6 +42,7 @@ class DiagnosisRecordViewModel(
                 diagnosis.records.flatMap { record ->
                     record.items.map { item ->
                         DiagnosisRecordItemUi(
+                            diagnosisId = diagnosis.id,
                             code = item.code
                         )
                     }
@@ -55,16 +56,14 @@ class DiagnosisRecordViewModel(
     )
 
     fun updateParams() = viewModelScope.launch {
+        ecuRepository.updateDiagnosisRecords(
+            getDiagCodesUseCase()
+        )
+
         getEngineOperatingHoursUseCase(
             ecuRepository.engineOperatingHours.value
         ).collect {
             ecuRepository.updateEngineOperatingHours(it)
         }
-    }
-
-    suspend fun getCodes(): List<Int> {
-        val codes = getDiagCodesUseCase()
-        ecuRepository.updateDiagnosisRecords(codes)
-        return codes
     }
 }

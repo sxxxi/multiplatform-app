@@ -1,5 +1,6 @@
 package dev.sxxxi.multiplatform.data.repository
 
+import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.data.local.DatabaseDriverFactory
 import dev.sxxxi.multiplatform.db.AppDatabase
 import dev.sxxxi.multiplatform.domain.model.sntdb.ConversionMode
@@ -70,8 +71,12 @@ class ECUTemplateRepositoryImpl(driverFactory: DatabaseDriverFactory) : ECUTempl
     }
 
     override fun getDiagnosisItemsByDiagCodes(diagCodes: List<Int>): List<Diagnosis> {
-        return dbQuery.getDiagnosisByDiagCodes(diagCodes.map(Int::toLong))
+        val li = dbQuery.getDiagnosisByDiagCodes(diagCodes.map(Int::toLong))
             .executeAsList()
+
+        Logger.d(tag="TemplateRepo") { li.size.toString() }
+
+        return li
             .groupBy { it.diagId }
             .map { (diagId, diagnosisRows) ->
                 Diagnosis(

@@ -1,0 +1,24 @@
+<resources>
+    <string name="diag_electronic_throttle_system">電子スロットルシステム</string>
+    <string name="diag_etv_power_supply">ETV電源</string>
+    <string name="diag_tps">TPS</string>
+    <string name="diag_aps">APS</string>
+    <string name="diag_pulser_coil">パルサーコイル</string>
+    <string name="diag_engine_temperature_sensor">エンジン温度センサー</string>
+    <string name="diag_knock_sensor">ノックセンサー</string>
+    <string name="diag_battery_voltage">バッテリー電圧</string>
+    <string name="diag_air_temperature_sensor">吸気温度センサー</string>
+    <string name="diag_cam_position_sensor_ex">カムポジションセンサー（EX）</string>
+    <string name="diag_neutral_switch">ニュートラルスイッチ</string>
+    <string name="diag_water_in_fuel">燃料内の水分</string>
+    <string name="diag_air_pressure_sensor">吸気圧センサー</string>
+    <string name="diag_oil_pressure_sensor">油圧センサー</string>
+    <string name="diag_engine_shut_off_switch">エンジン停止スイッチ</string>
+    <string name="diag_shift_cutoff_switch">シフトカットオフスイッチ</string>
+    <string name="diag_main_power_supply">メイン電源</string>
+    <string name="diag_cam_position_sensor_stbd_in">カムポジションセンサー（右舷 IN）</string>
+    <string name="diag_cam_position_sensor_port_in">カムポジションセンサー（左舷 IN）</string>
+    <string name="diag_ocv_stbd">OCV（右舷）</string>
+    <string name="diag_ocv_port">OCV（左舷）</string>
+    <string name="diag_immobilizer">イモビライザー</string>
+</resources>

@@ -7,6 +7,7 @@ data class DiagnosisRecordUiState(
 )
 
 data class DiagnosisRecordItemUi(
+    val diagnosisId: Int = 0,
     val code: Int = 0,
     val name: String = "",
     val occurrenceCount: Int = 0,

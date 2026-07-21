@@ -1,5 +1,6 @@
 package dev.sxxxi.multiplatform.data.repository
 
+import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.sntdb.Diagnosis
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineOperatingHours
 import dev.sxxxi.multiplatform.domain.model.sntdb.EngineParam
@@ -89,6 +90,8 @@ class ECURepositoryImpl(
 
 
     override fun updateDiagnosisRecords(codes: List<Int>) {
-        mutDiagRecords.value = templateRepository.getDiagnosisItemsByDiagCodes(codes)
+        val diags = templateRepository.getDiagnosisItemsByDiagCodes(codes)
+        Logger.d(tag = "ECURepository") { "FROM DB: " + diags.size.toString() }
+        mutDiagRecords.value = diags
     }
 }

@@ -29,8 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
+import dev.sxxxi.multiplatform.ui.StringResUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -50,13 +52,9 @@ fun DiagnosisRecordScreen(
     LaunchedEffect(connectionState) {
         if (connectionState is BluetoothConnectionState.Connected) {
             Logger.i(tag = "UI") { "Starting Polling" }
-            launch {
-                delay(1000.milliseconds)
-                Logger.i(tag = "UI") { viewModel.getCodes().map { it and 0xff }.joinToString(", ") }
-            }
             while (true) {
                 viewModel.updateParams()
-                delay(1.seconds)
+                delay(10.seconds)
             }
         } else {
             Logger.i(tag = "UI") { "Stopping Polling" }
@@ -213,10 +211,10 @@ private fun DiagnosisRecord(
         modifier = Modifier
             .padding(rowPaddingValues),
         col1 = {
-            Text(text = "${item.code}", textAlign = TextAlign.Center)
+            Text(text = item.code.toString(), textAlign = TextAlign.Center)
         },
         col2 = {
-            Text(text = item.name)
+            Text(text = stringResource(StringResUtils.diagnosisName(item.diagnosisId)))
         },
         col3 = {
             Text(
@@ -308,7 +306,7 @@ private fun DiagnosisRecordScreenPreview() {
     val uiState = DiagnosisRecordUiState(
         serialNumber = "6S1-8591A-53",
         diagnosisRecords = List(160) {
-            DiagnosisRecordItemUi(5, "Test Sensor", 10)
+            DiagnosisRecordItemUi()
         },
         engineSpeedRecords = List(160) {
             EngineSpeedRecordItemUi(1000, 2000, 3.5)
