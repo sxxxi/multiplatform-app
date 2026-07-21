@@ -12,14 +12,20 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import kotlinx.cinterop.reinterpret
 import multiplatform.shared.generated.resources.Res
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.NSData
 import platform.Foundation.NSLog
+import platform.Foundation.NSString
+import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
+import platform.Foundation.stringWithContentsOfFile
 import platform.Foundation.writeToFile
+import platform.CoreCrypto.CC_SHA256
+import platform.CoreCrypto.CC_SHA256_DIGEST_LENGTH
 
 class IosDatabaseDriverFactory : DatabaseDriverFactory {
     @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
@@ -32,54 +38,61 @@ class IosDatabaseDriverFactory : DatabaseDriverFactory {
         val documentsPath = documentsUrl.path ?: ""
 
         val databasePath = "$documentsPath/$databaseName"
+        val sentinelPath = "$databasePath.sha256"
+        
         NSLog("[Database] Documents path: $documentsPath")
-        NSLog("[Database] Full database path: $databasePath")
 
-        // 2. Safely delete existing DB and journal files on every restart
-        try {
-            val pathsToDelete = listOf(
-                databasePath,
-                "$databasePath-journal",
-                "$databasePath-wal",
-                "$databasePath-shm"
-            )
-            for (path in pathsToDelete) {
-                if (fileManager.fileExistsAtPath(path)) {
-                    NSLog("[Database] Deleting existing file at: $path")
-                    fileManager.removeItemAtPath(path, null)
-                }
-            }
-        } catch (e: Exception) {
-            NSLog("[Database] Error deleting files: ${e.message}")
-            e.printStackTrace()
-        }
-
-        // 3. Copy the fresh seed file from composeResources
+        // 2. Optimized Copy Logic
         runBlocking(Dispatchers.IO) {
             try {
-                NSLog("[Database] Reading bytes from: files/database/$databaseName")
+                NSLog("[Database] Checking for updates in resources...")
                 val bytes = Res.readBytes("files/database/$databaseName")
-                NSLog("[Database] Successfully read ${bytes.size} bytes")
-
-                // Pin the bytes to Kotlin-Native memory and convert to iOS NSData
-                val nsData = bytes.usePinned { pinned ->
-                    NSData.create(bytes = pinned.addressOf(0), length = bytes.size.toULong())
-                }
-
-                // Write the file to the documents folder
-                val success = nsData.writeToFile(databasePath, true)
-                if (success) {
-                    NSLog("[Database] Successfully wrote database to: $databasePath")
+                val newHash = bytes.sha256()
+                
+                val currentHash = if (fileManager.fileExistsAtPath(sentinelPath)) {
+                    NSString.stringWithContentsOfFile(sentinelPath, encoding = NSUTF8StringEncoding, error = null)
+                } else null
+                
+                if (currentHash == newHash && fileManager.fileExistsAtPath(databasePath)) {
+                    NSLog("[Database] Database is up to date (SHA-256: $newHash). Skipping copy.")
                 } else {
-                    NSLog("[Database] Failed to write database to: $databasePath")
+                    NSLog("[Database] Update required. (Current: $currentHash, New: $newHash)")
+                    
+                    // Clean up old files
+                    val pathsToDelete = listOf(
+                        databasePath,
+                        "$databasePath-journal",
+                        "$databasePath-wal",
+                        "$databasePath-shm",
+                        sentinelPath
+                    )
+                    for (path in pathsToDelete) {
+                        if (fileManager.fileExistsAtPath(path)) {
+                            fileManager.removeItemAtPath(path, null)
+                        }
+                    }
+
+                    // Copy the fresh seed file
+                    val nsData = bytes.usePinned { pinned ->
+                        NSData.create(bytes = pinned.addressOf(0), length = bytes.size.toULong())
+                    }
+
+                    if (nsData.writeToFile(databasePath, true)) {
+                        NSLog("[Database] Successfully wrote database to: $databasePath")
+                        // Save the new hash sentinel
+                        val nsHash = NSString.create(string = newHash)
+                        nsHash.writeToFile(sentinelPath, true, NSUTF8StringEncoding, null)
+                    } else {
+                        NSLog("[Database] Failed to write database to: $databasePath")
+                    }
                 }
             } catch (e: Exception) {
-                NSLog("[Database] Error copying seed database: ${e.message}")
+                NSLog("[Database] Error in database initialization: ${e.message}")
                 e.printStackTrace()
             }
         }
 
-        // 4. Return Native Driver with Foreign Key support enabled
+        // 3. Return Native Driver with Foreign Key support enabled
         return NativeSqliteDriver(
             schema = AppDatabase.Schema,
             name = databaseName,
@@ -94,5 +107,15 @@ class IosDatabaseDriverFactory : DatabaseDriverFactory {
             }
         )
     }
-}
 
+    @OptIn(ExperimentalForeignApi::class)
+    private fun ByteArray.sha256(): String {
+        val digest = ByteArray(CC_SHA256_DIGEST_LENGTH)
+        digest.usePinned { pinnedDigest ->
+            this@sha256.usePinned { pinnedData ->
+                CC_SHA256(pinnedData.addressOf(0), this@sha256.size.toUInt(), pinnedDigest.addressOf(0).reinterpret())
+            }
+        }
+        return digest.joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+    }
+}

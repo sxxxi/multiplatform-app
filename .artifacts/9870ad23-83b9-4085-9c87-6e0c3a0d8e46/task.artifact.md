@@ -1,4 +1,12 @@
-- [x] Fix Database Copy and Path on iOS
-    - [x] Add `NSLog` statements for debugging path and copy process
-    - [x] Update `NativeSqliteDriver` to use `basePath` in `onConfiguration`
-    - [x] Verify build and logging output
+- [x] Optimized Database Copy on iOS
+    - [x] Implement SHA-256 hashing for database bytes
+    - [x] Add sentinel file logic to `IosDatabaseDriverFactory.kt`
+    - [x] Update copy logic to be conditional
+    - [x] Add logs for both "Updated" and "Skipped" cases
+    - [x] Verify build and behavior
+- [x] Optimized Database Copy on Android
+    - [x] Implement SHA-256 hashing for database bytes
+    - [x] Add sentinel file logic to `AndroidDatabaseDriverFactory.kt`
+    - [x] Update copy logic to be conditional
+    - [x] Add logs for both "Updated" and "Skipped" cases
+    - [x] Verify build and behavior
