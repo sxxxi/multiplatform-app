@@ -15,4 +15,6 @@ interface ECURepository {
     fun updateEngineOperatingHours(newValues: List<EngineOperatingHours>)
     val engineOperatingHours: StateFlow<List<EngineOperatingHours>>
     val ecuData: StateFlow<ECUData>
+
+    fun updateDiagnosisRecords(codes: List<Int>)
 }

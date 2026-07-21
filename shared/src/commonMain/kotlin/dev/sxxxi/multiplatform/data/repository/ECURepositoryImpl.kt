@@ -49,16 +49,20 @@ class ECURepositoryImpl(
     private val mutEngineOperatingHours = MutableStateFlow<List<EngineOperatingHours>>(emptyList())
     override val engineOperatingHours: StateFlow<List<EngineOperatingHours>> = mutEngineOperatingHours
 
+
+
+    private val mutDiagRecords = MutableStateFlow<List<Diagnosis>>(emptyList())
+
     override val ecuData = combine(
         sysData,
-        paramValues
-    ) { sys, _ ->
+        mutDiagRecords,
+    ) { sys, records ->
         if (sys == null) {
             return@combine ECUData()
         }
 
         ECUData(
-            diagnosisRecords = templateRepository.getDiagnosisItemsByDiagCodes()
+            diagnosisRecords = records
         )
 
     }.stateIn(
@@ -81,5 +85,10 @@ class ECURepositoryImpl(
 
     override fun updateEngineOperatingHours(newValues: List<EngineOperatingHours>) {
         mutEngineOperatingHours.value = newValues
+    }
+
+
+    override fun updateDiagnosisRecords(codes: List<Int>) {
+        mutDiagRecords.value = templateRepository.getDiagnosisItemsByDiagCodes(codes)
     }
 }

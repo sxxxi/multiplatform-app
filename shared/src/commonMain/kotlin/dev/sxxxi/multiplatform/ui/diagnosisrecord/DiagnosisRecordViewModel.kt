@@ -2,8 +2,10 @@ package dev.sxxxi.multiplatform.ui.diagnosisrecord
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.repository.bluetooth.BluetoothConnectionRepository
 import dev.sxxxi.multiplatform.domain.repository.sntdb.ECURepository
+import dev.sxxxi.multiplatform.domain.usecase.GetDiagCodesUseCase
 import dev.sxxxi.multiplatform.domain.usecase.GetEngineOperatingHoursUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +16,8 @@ import kotlinx.coroutines.launch
 class DiagnosisRecordViewModel(
     private val ecuRepository: ECURepository,
     private val getEngineOperatingHoursUseCase: GetEngineOperatingHoursUseCase,
-    private val bluetoothConnectionRepository: BluetoothConnectionRepository
+    private val bluetoothConnectionRepository: BluetoothConnectionRepository,
+    private val getDiagCodesUseCase: GetDiagCodesUseCase,
 ) : ViewModel() {
     val bluetoothConnectionState = bluetoothConnectionRepository.connectionState
 
@@ -23,6 +26,7 @@ class DiagnosisRecordViewModel(
         ecuRepository.sysData,
         ecuRepository.ecuData,
     ) { engineOp, sysData, ecuData ->
+        Logger.d(tag = "DIAGNOSIS") { ecuData.diagnosisRecords.size.toString() }
         DiagnosisRecordUiState(
             serialNumber = sysData?.productNumber ?: "",
             engineSpeedRecords = engineOp
@@ -56,5 +60,11 @@ class DiagnosisRecordViewModel(
         ).collect {
             ecuRepository.updateEngineOperatingHours(it)
         }
+    }
+
+    suspend fun getCodes(): List<Int> {
+        val codes = getDiagCodesUseCase()
+        ecuRepository.updateDiagnosisRecords(codes)
+        return codes
     }
 }

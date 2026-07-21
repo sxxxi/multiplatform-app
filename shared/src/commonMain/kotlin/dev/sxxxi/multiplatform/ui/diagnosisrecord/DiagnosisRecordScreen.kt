@@ -30,7 +30,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnectionState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private val rowPaddingValues = PaddingValues(
@@ -48,6 +50,10 @@ fun DiagnosisRecordScreen(
     LaunchedEffect(connectionState) {
         if (connectionState is BluetoothConnectionState.Connected) {
             Logger.i(tag = "UI") { "Starting Polling" }
+            launch {
+                delay(1000.milliseconds)
+                Logger.i(tag = "UI") { viewModel.getCodes().map { it and 0xff }.joinToString(", ") }
+            }
             while (true) {
                 viewModel.updateParams()
                 delay(1.seconds)

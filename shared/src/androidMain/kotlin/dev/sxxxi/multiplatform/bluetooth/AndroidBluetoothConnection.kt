@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresPermission
+import co.touchlab.kermit.Logger
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection.Companion.REQUEST_TIMEOUT_MS
 import dev.sxxxi.multiplatform.domain.model.bluetooth.BluetoothConnection.Companion.TAG
@@ -32,6 +33,13 @@ class AndroidBluetoothConnection(
     private val semaphore = Semaphore(WRITE_QUEUE_SIZE)
     private val writeMutex = Mutex()
     private var writeContinuation: CancellableContinuation<ByteArray>? = null
+
+    private val hexFormat = HexFormat {
+        upperCase = true
+        bytes {
+            byteSeparator = " " // Set your delimiter here
+        }
+    }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     override suspend fun send(buf: ByteArray): Result<ByteArray> = withContext(ioDispatcher) {
@@ -61,12 +69,6 @@ class AndroidBluetoothConnection(
                 writeContinuation = null
             }
             writeContinuation = continuation
-            val hexFormat = HexFormat {
-                upperCase = true
-                bytes {
-                    byteSeparator = " " // Set your delimiter here
-                }
-            }
             Log.d(TAG, "Write: [ ${buf.toHexString(hexFormat)} ]")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 gatt.writeCharacteristic(
@@ -105,6 +107,7 @@ class AndroidBluetoothConnection(
     }
 
     override fun notifyResponse(response: ByteArray) {
+        Log.d(TAG, "Notification: [ ${response.toHexString(hexFormat)} ]")
         writeContinuation?.let { continuation ->
             if (continuation.isActive) {
                 continuation.resume(response) { _, _, _ ->

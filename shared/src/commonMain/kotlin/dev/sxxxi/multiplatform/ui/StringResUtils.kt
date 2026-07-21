@@ -1,6 +1,5 @@
 package dev.sxxxi.multiplatform.ui
 
-import dev.sxxxi.multiplatform.domain.model.sntdb.Diagnosis
 import multiplatform.shared.generated.resources.Res
 import multiplatform.shared.generated.resources.diag_air_pressure_sensor
 import multiplatform.shared.generated.resources.diag_air_temperature_sensor
